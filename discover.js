@@ -23,6 +23,7 @@ function options(){
 function clearAll(toList=false){
  region='';budget='';kind='All food';filter='All';query='';sort='Default';stage=toList?3:0;render()
  if(toList)$('#places')?.scrollIntoView()
+ if(tab==='Map'){picked='';mapView()}
 }
 function step(s,idx){
  const val=idx===-1?'':options()[idx].label
@@ -45,7 +46,7 @@ function choices(){
  if(tab!=='Guide'||stage!==3)return ''
  return `<div class="chosen">${chosen().map((v,i)=>`<button onclick="revise(${i})" aria-label="Change ${names[i]} · ${esc(v)}">${esc(v)}${icon('down')}</button>`).join('')}<button class="clear" onclick="clearAll()">Start over</button></div>`
 }
-function controls(){return `<div class="filters"><label class="search">${icon('search')}<input type="search" aria-label="Search places" value="${esc(query)}" placeholder="Place, dish or suburb" oninput="query=this.value;results()"></label>${tab==='Map'?select('type',['All food',...new Set(rows.map(r=>r.type).sort())],kind,'aria-label="Food category" onchange="kind=this.value;results()"')+select('price',['Any price',...bands],budget||'Any price','aria-label="Budget" onchange="budget=this.value===\'Any price\'?\'\':this.value;results()"'):''}${select('sort',['Default','Indicative score','My score','My value','Worth the trip'],sort,'aria-label="Sort or narrow results" onchange="sort=this.value;results()"')}</div>`}
+function controls(){return `<div class="filters"><label class="search">${icon('search')}<input type="search" aria-label="Search places" value="${esc(query)}" placeholder="Place, dish or suburb" oninput="query=this.value;results()"></label>${select('sort',['Default','Indicative score','My score','My value','Worth the trip'],sort,'aria-label="Sort or narrow results" onchange="sort=this.value;results()"')}</div>`}
 function featured(){
  let r=rows.find(r=>r.state==='Tried'&&image(r))||rows.find(r=>r.state==='Tried')
  if(!r)return preview()
@@ -71,7 +72,7 @@ function explore(){
 }
 let previousDraw=''
 function pick(){
- const all=filtered().filter(r=>r.state!=='Archive'&&(tab!=='Map'||zone(r)===area))
+ const all=filtered().filter(r=>r.state!=='Archive'&&(tab!=='Map'||!map||inView(r)))
  const list=all.length>1?all.filter(r=>r.id!==previousDraw):all
  if(!list.length){toast('No matching places. Try a different filter.');return}
  const r=list[Math.floor(Math.random()*list.length)];previousDraw=r.id

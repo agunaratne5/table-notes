@@ -4,7 +4,7 @@ const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const canon=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'')
 const select=(name,items,val,attrs='')=>`<span class="select"><select name="${name}" ${attrs}>${items.map(i=>`<option ${val===i?'selected':''}>${esc(i)}</option>`).join('')}</select>${icon('down')}</span>`
-let rows=structuredClone(seed),tab='Guide',filter='All',query='',kind='All food',sort='Default',area='CBD',toastid,dirty=false,editing=null
+let rows=structuredClone(seed),tab='Guide',filter='All',query='',kind='All food',sort='Default',toastid,dirty=false,editing=null
 const states=['To try','Tried','Archive'],trips=['Decide later','Worth the trip','If nearby','Skip'],find=id=>rows.find(x=>x.id===id)
 const score=r=>r.food!==''&&r.value!==''?(Math.round((Math.round(r.food*10)*65+Math.round(r.value*10)*35)/100)/10).toFixed(1):''
 const status=r=>r.state
@@ -12,7 +12,8 @@ const mine=r=>score(r)||r.food
 const number=r=>mine(r)!==''?`<span class="score">${esc(mine(r))}<i>/10</i></span>`:''
 const image=r=>r.photos[0]||(r.id==='0'?'slice.webp':'')
 const photo=r=>`<span class="pic${r.photos.length?'':' cut'}"><img src="${esc(image(r))}" alt="${esc(r.dish||r.name)}">${!r.photos.length?'<em>Sample image</em>':''}</span>`
-function glyph(r){let k=({1:'fish',2:'bowl',3:'pasta',4:'grill'})[r.id]||(/Burgers|Sandwiches|Bakery|Vietnamese/.test(r.type)?'bread':/Korean|Chinese|Thai|Japanese/.test(r.type)?'bowl':'plate');return image(r)?`<img class="thumb${r.photos.length?'':' cutthumb'}" alt="" src="${esc(image(r))}">`:`<span class="glyph">${icon(k)}</span>`}
+function glyph(r){return image(r)?`<img class="thumb${r.photos.length?'':' cutthumb'}" alt="" src="${esc(image(r))}">`:foodBadge(r.type)}
+const mapsLink=r=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.name,r.address,r.sub==='CBD'?'Melbourne':r.sub,'Victoria Australia'].filter(Boolean).join(', '))
 function row(r,short=false){
  const a=assessment(r)
  const info=short?[r.sub,r.type]:[r.sub,r.dish||a.items[0]?.[0]||r.type,r.paid?'$'+r.paid+' paid':r.expected?'$'+r.expected:r.price]
@@ -34,10 +35,12 @@ return list}
 function render(){
 tab=({map:'Map',journal:'Journal'})[location.hash.slice(1)]||'Guide'
 $('nav').innerHTML=['Guide','Map','Journal'].map(k=>`<a href="#${k.toLowerCase()}" onclick="if(location.hash===this.hash){event.preventDefault();openGuide()}" ${tab===k?'aria-current="page"':''}>${icon(k)}${k==='Guide'?'My list':k}</a>`).join('')
-main.innerHTML=`<div class="wrap"><header><div class="mast"><h1>${tab==='Guide'?'<span class="logo">Table<i>Notes</i></span>':tab==='Map'?'Food map':'My journal'}</h1></div><div class="flex"><button class="circle mobile" aria-label="More options" onclick="more()">${icon('more')}</button><button class="primary add" aria-label="Add place" onclick="edit()">${icon('plus')}<span>Add place</span></button></div></header>${tab==='Journal'?journal():`${tab==='Guide'&&stage<3?explore():''}<section id="places"><div class="between sectionhead"><h2>${tab==='Map'?'Browse by area':'My restaurants'}</h2><span class="meta" aria-live="polite" id="count"></span></div>${choices()}${controls()}${tabs()}<div id="list"></div></section>`}<div class="foot"><button onclick="plan()">How to use</button><button onclick="backup()">Data & backups</button></div></div>`;results()}
-function results(){if(!$('#list'))return;let x=filtered();if($('#count'))$('#count').textContent=x.length+' '+(filter==='All'?'active':'results')
+if(tab==='Map'){mapView();return}
+leaveMap()
+main.innerHTML=`<div class="wrap"><header><div class="mast"><h1>${tab==='Guide'?'<span class="logo">Table<i>Notes</i></span>':'My journal'}</h1></div><div class="flex"><button class="circle mobile" aria-label="More options" onclick="more()">${icon('more')}</button><button class="primary add" aria-label="Add place" onclick="edit()">${icon('plus')}<span>Add place</span></button></div></header>${tab==='Journal'?journal():`${tab==='Guide'&&stage<3?explore():''}<section id="places"><div class="between sectionhead"><h2>My restaurants</h2><span class="meta" aria-live="polite" id="count"></span></div>${choices()}${controls()}${tabs()}<div id="list"></div></section>`}<div class="foot"><button onclick="plan()">How to use</button><button onclick="backup()">Data & backups</button></div></div>`;results()}
+function results(){if(tab==='Map'){mapResults();return}if(!$('#list'))return;let x=filtered();if($('#count'))$('#count').textContent=x.length+' '+(filter==='All'?'active':'results')
 let note=({'My score':'Only visits with both food and value ratings.','My value':'Sorted by your value rating.','Indicative score':'Highest first. Includes estimates. Unscored entries are hidden.'})[sort]||''
-$('#list').innerHTML=`<div class="between help">${x.length&&filter!=='Archive'?`<button class="drawbutton" onclick="pick()"> Pick for me</button>`:''}<span class="tiny">${note||''}</span><button onclick="method()">Scoring guide</button></div>`+(x.length?tab==='Map'?drawMap(x):x.map(r=>row(r)).join(''):'<div class="empty"><h3>No matching places</h3><p>Try another search or clear the filters.</p><button onclick="clearAll(true)">Clear filters</button></div>')}
+$('#list').innerHTML=`<div class="between help">${x.length&&filter!=='Archive'?`<button class="drawbutton" onclick="pick()"> Pick for me</button>`:''}<span class="tiny">${note||''}</span><button onclick="method()">Scoring guide</button></div>`+(x.length?x.map(r=>row(r)).join(''):'<div class="empty"><h3>No matching places</h3><p>Try another search or clear the filters.</p><button onclick="clearAll(true)">Clear filters</button></div>')}
 function journal(){let list=rows.filter(r=>r.state==='Tried');return `<section class="journal"><p class="meta">${list.length} tried · ${list.filter(r=>r.trip==='Worth the trip').length} worth the trip · ${list.filter(r=>!rated(r)).length} awaiting a rating</p><h2>My visits</h2>${list.map(r=>row(r)).join('')||empty('Your first review will appear here.')}<h2>How I rate</h2><p>Food counts for 65% and value for 35%. A single rating stays separate until both are in.</p><button onclick="method()">See the scoring guide</button></section>`}
 function openGuide(){
  if(modal.open)modal.close()
@@ -48,23 +51,13 @@ window.onhashchange=openGuide
 
 const areas={'West':[15,25,['Yarraville','Footscray','Moonee Ponds','Seddon','Sunshine','Maribyrnong','Williamstown','Spotswood','Essendon','Essendon Fields','Flemington']],'North':[39,11,['Brunswick East','Brunswick','Fitzroy','Carlton','Fairfield','Thornbury','Northcote','Collingwood','Preston','Coburg','Fitzroy North','Abbotsford','Carlton North','North Melbourne']],'CBD':[38,31,['CBD','Melbourne CBD','Melbourne City','City','West Melbourne']],'East':[72,28,['Kew','Camberwell','Hawthorn','Burwood','Ferny Creek','Box Hill','Ringwood','Doncaster','Richmond','Balwyn','Balwyn North','Box Hill South','Burwood East','Vermont','Deepdene','Kew East','Nunawading','Surrey Hills','Wantirna South','Cremorne','Ashburton','Glen Iris']],'Inner south':[55,49,['Malvern','Glen Huntly','South Yarra','Malvern East','Chadstone','Carnegie','Windsor','Prahran','St Kilda','Elsternwick','Caulfield','South Melbourne']],'South east':[68,68,['Moorabbin','Mordialloc','Springvale','Dandenong','Dandenong South','Clayton South','Clayton','Dandenong North','Mulgrave','Oakleigh','Noble Park','Glen Waverley','Keysborough','Malvern East / Moorabbin','Dandenong / Dandenong South']],'Daylesford':[20,90,['Daylesford']],'Unplaced':[79,90,[]]}
 function zone(r){return Object.keys(areas).find(k=>areas[k][2].some(s=>canon(s)===canon(r.sub)))||'Unplaced'}
-function drawMap(x){
-let active=Object.keys(areas).filter(k=>x.some(r=>zone(r)===k));if(!active.includes(area))area=active[0]
-return `<div class="maplayout"><div><div class="mapbox">
-<svg viewBox="0 0 400 348" stroke="none" aria-label="Schematic of Melbourne regions around Port Phillip Bay" role="img"><defs><pattern id="grid" width="26" height="34" patternTransform="rotate(10)" patternUnits="userSpaceOnUse"><path d="M0 34V0H26" stroke="#fff" stroke-width="2.5"/></pattern></defs>
-<path fill="url(#grid)" d="M0 0h400v348H0z"/><path fill="#dce7d7" d="M345 0l-9 37 18 35 46-15V0ZM83 0l-9 51 25-2L120 0M321 151l45-11 34 35v28l-38-16-33 7zM201 307l25-12 12 53h-24Z"/>
-<g stroke="white" stroke-width="5"><path d="M0 72l103 10 89 16 210-47M37 0l18 87 24 95M143-3l-3 121 41 77 24 160M204-2l-44 101 70 85 170 118M307 0l-29 106-8 90 14 164M0 118l162-1 91 23 147 3M4 23l136 83 260 145M6 148l128-18 93 57 111 26 63 1"/></g>
-<path d="M400 70q-69-18-123 34t-56 11-46 3-65 16-35 37" stroke="#b6d6e2" stroke-width="8"/><path d="M0 168L34 155 67 180 74 152 113 149 139 172 142 203 164 239 156 263 181 281 186 319 216 348H0Z" fill="#c8dfe8"/>
-<text x="26" y="245" font-size="15" fill="#426275" stroke="none" font-style="italic">Port Phillip</text></svg>
-${active.filter(k=>k!=='Daylesford').map(k=>`<button class="pin" style="left:${areas[k][0]}%;top:${areas[k][1]}%" aria-pressed="${k===area}" onclick="area='${k}';results();$('.pin[aria-pressed=true]').focus({preventScroll:true})"><span>${k} · ${x.filter(r=>zone(r)===k).length}</span></button>`).join('')}</div>
-${active.includes('Daylesford')?`<button class="outside secondary" aria-pressed="${area==='Daylesford'}" onclick="area='Daylesford';results()">Daylesford · Outside Melbourne</button>`:''}<p class="tiny">Regions are approximate. Open a place in Maps for directions. Unplaced entries need a suburb or branch.</p></div><section><h2>${area}</h2><div class="list">${x.filter(r=>zone(r)===area).map(r=>row(r)).join('')}</div></section></div>`}
 function show(title,html,action=''){dirty=false;editing=null;modal.className='';modal.innerHTML=`<div class="toolbar"><h2 id="title">${title}</h2><div class="flex">${action}<button aria-label="Close" class="circle" onclick="exitDialog()">${icon('close')}</button></div></div><div class="body">${html}</div>`;if(!modal.open)modal.showModal();modal.tabIndex=-1;modal.focus({preventScroll:true});modal.scrollTop=0}
 function ask(text,yes){return new Promise(done=>{
  const box=$('#ask');box.innerHTML=`<p id="asktext">${esc(text)}</p><div class="actions"><button class="secondary" value="no">Cancel</button><button class="primary" value="yes">${esc(yes)}</button></div>`
  const end=v=>{box.close();done(v)};box.querySelectorAll('button').forEach(b=>b.onclick=()=>end(b.value==='yes'));box.oncancel=e=>{e.preventDefault();end(false)};box.showModal()})}
 async function exitDialog(){if(!dirty||await ask('Discard unsaved changes?','Discard')){dirty=false;editing=null;modal.close()}}
 modal.oncancel=e=>{e.preventDefault();exitDialog()}
-function details(id){let r=find(id);if(r.state==='Tried')return entry(r);let map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.name,r.address,r.sub,'Melbourne VIC'].filter(Boolean).join(', '))
+function details(id){let r=find(id);if(r.state==='Tried')return entry(r);const link=mapsLink(r)
 show(status(r),`${r.photos.length?`<div class="gallery">${r.photos.map(p=>`<img src="${esc(p)}" alt="Visit photo">`).join('')}</div><br>`:image(r)?photo(r):''}
 <h2>${esc(r.name)}</h2><p class="meta">${esc([r.address,r.sub,r.type].filter(Boolean).join(' · '))}</p>
 ${r.dish?`<h3>${r.state==='Tried'?'My order':r.state==='Archive'?'Dish':'On the list'}</h3><p>${esc(r.dish)}</p>`:''}
@@ -73,7 +66,7 @@ ${r.skip?`<h3>Skip</h3><p>${esc(r.skip)}</p>`:""}${r.occasion?`<h3>Best for</h3>
 ${r.note?`<h3>My notes</h3><p style="white-space:pre-line">${esc(r.note)}</p>`:''}
 ${r.price||r.expected?`<p class="meta">Indicative price · ${esc(r.expected?'$'+r.expected:r.price)}</p>`:''}
 ${reviewPanel(r)}
-<div class="actions">${r.state==='Archive'?`<button class="secondary" onclick="move('${id}','To try')">Restore to list</button>`:`<button class="primary" onclick="edit('${id}',true)">Log visit</button>`}<a class="secondary" href="${map}" target="_blank" rel="noopener">Open in Maps</a></div>${r.state!=='Archive'?`<button onclick="move('${id}','Archive')">Archive place</button>`:''}`,heart(r)+`<button onclick="edit('${id}')">Edit</button>`)}
+<div class="actions">${r.state==='Archive'?`<button class="secondary" onclick="move('${id}','To try')">Restore to list</button>`:`<button class="primary" onclick="edit('${id}',true)">Log visit</button>`}<a class="secondary" href="${esc(link)}" target="_blank" rel="noopener">Open in Maps</a>${tab!=='Map'&&locate(r)?`<button class="secondary" onclick="showOnMap('${id}')">Show on map</button>`:''}</div>${r.state!=='Archive'?`<button onclick="move('${id}','Archive')">Archive place</button>`:''}`,heart(r)+`<button onclick="edit('${id}')">Edit</button>`)}
 function toast(msg,undo){clearTimeout(toastid);$('#message').textContent=msg;if(undo){let b=document.createElement('button');b.textContent='Undo';b.onclick=undo;$('#message').append(b)}toastid=setTimeout(()=>$('#message').replaceChildren(),5500)}
 async function move(id,state){let old=rows;try{await save(rows.map(r=>r.id===id?{...r,state}:r));modal.close();render();toast(state==='Archive'?'Archived':'Restored',async()=>{await save(old);render();toast('Change undone')})}catch(e){toast(e.message||'Couldn’t save. Check browser storage and try again.')}}
 function edit(id,visit=false){
@@ -119,6 +112,7 @@ async function save(next,replace=false){rows=await Store.save(next.map(settle),r
 function receive(next){
  if(JSON.stringify(next)===JSON.stringify(rows))return
  rows=next
+ if(tab==='Map'){mapView();return}
  if(document.activeElement?.type==='search'){results();return}
  const y=scrollY;render();scrollTo(0,y)
 }
