@@ -41,7 +41,7 @@ function leaveMap(){
 function drawChips(){
  const pickBox=(label,items,val,on)=>`<span class="gchip pick ${val===items[0]?'':'on'}"><select aria-label="${label}" onchange="${on}">${items.map(i=>`<option ${i===val?'selected':''}>${esc(i)}</option>`).join('')}</select>${icon('down')}</span>`
  const bar=$('.gchips'),x=bar.scrollLeft,on=c=>crave===c||(!crave&&kind!=='All food'&&craving({type:kind})===c)
- bar.innerHTML=(region?`<button class="gchip on" onclick="region='';chipped()" aria-label="Clear area ${esc(chosen()[0])}">${esc(chosen()[0])}${icon('close')}</button>`:'')
+ bar.innerHTML=(wish?`<button class="gchip on" onclick="wish=null;chipped()" aria-label="Clear ${esc(wishText)}"><span class="cut">${esc(wishText)}</span>${icon('close')}</button>`:'')+(region?`<button class="gchip on" onclick="region='';chipped()" aria-label="Clear area ${esc(chosen()[0])}">${esc(chosen()[0])}${icon('close')}</button>`:'')
   +pickBox('List',['All','To try','Tried','Favourites','Archive'],filter,'filter=this.value;chipped()')+pickBox('Price',['Any price',...bands],budget||'Any price',"budget=this.value==='Any price'?'':this.value;chipped()")
   +cravings.map(([c,i],n)=>`<button class="gchip ${on(c)?'on':''}" aria-pressed="${on(c)}" onclick="chipTap(this,${n})">${pic(i)}${esc(on(c)&&kind!=='All food'?kind:c)}</button>`).join('')
  bar.scrollLeft=x

@@ -79,7 +79,7 @@ const priceText=r=>(r.paid?'$'+r.paid:r.expected?'$'+r.expected:r.price||(priceB
 
 // ---- Matching
 function matches(r,depth=3){
- return (!region||(region===NEAR?km(r)<=radius:zone(r)===region))&&(depth<2||((!crave||craving(r)===crave)&&(kind==='All food'||kind===r.type)))&&(depth<3||!budget||priceBand(r)===budget)
+ return (!wish||wish.order.has(r.id))&&(!region||(region===NEAR?km(r)<=radius:zone(r)===region))&&(depth<2||((!crave||craving(r)===crave)&&(kind==='All food'||kind===r.type)))&&(depth<3||!budget||priceBand(r)===budget)
 }
 const live=()=>rows.filter(r=>r.state!=='Archive')
 const candidates=()=>live().filter(r=>matches(r,stage))
@@ -92,7 +92,7 @@ function options(){
  if(stage===1)return cravings.map(([c,i,t])=>({val:c,label:c,n:tally(craving,c),icon:i,note:t.length>2||!t.length?common(list.filter(r=>craving(r)===c),r=>r.type,3)||(t.length?t.slice(0,3).join(', '):'Pubs, bars, seafood'):''})).sort((a,b)=>!a.n-!b.n)
  return bands.map((b,i)=>({val:b,label:b,n:tally(priceBand,b),icon:bandIcons[i],note:bandNotes[i]}))
 }
-function reset(){region=crave=budget=query='';kind='All food';filter='All';sort='Default'}
+function reset(){wish=null;region=crave=budget=query='';kind='All food';filter='All';sort='Default'}
 function clearAll(toList=false){
  reset();stage=toList?3:0;busy=false;render()
  if(toList)$('#places')?.scrollIntoView()
@@ -192,11 +192,13 @@ function setRadius(k){radius=k;render()}
 // ---- Screens
 function choices(){
  if(tab!=='Guide'||stage!==3)return ''
+ const go=`<div class="go"><button class="primary" onclick="pick()">${pic('game_die')}Pick for me</button><button class="secondary" onclick="resultsMap()">${icon('Map')}See on map</button></div>`
+ if(wish)return wishResult()+(wish.order.size>1?go:'')
  const icons=chosenIcons(),types=crave?[...new Set(live().filter(r=>craving(r)===crave&&matches({...r,type:kind==='All food'?r.type:kind},1)&&(!budget||priceBand(r)===budget)).map(r=>r.type))].sort():[]
  return `<div class="chosen">${chosen().map((v,i)=>`<button onclick="revise(${i})" aria-label="Change ${names[i].toLowerCase()}: ${esc(v)}">${pic(icons[i])}${esc(v)}${icon('down')}</button>`).join('')}</div>
  ${region===NEAR?`<div class="pills" role="group" aria-label="Distance">${radii.map(k=>`<button aria-pressed="${k===radius}" onclick="setRadius(${k})">${k} km</button>`).join('')}</div>`:''}
  ${types.length>1?`<div class="pills" role="group" aria-label="Style">${['All food',...types].map(t=>`<button aria-pressed="${kind===t}" data-t="${esc(t)}" onclick="kind=this.dataset.t;render()">${t==='All food'?'All':pic(typeIcon(t))+esc(t)}</button>`).join('')}</div>`:''}
- <div class="go"><button class="primary" onclick="pick()">${pic('game_die')}Pick for me</button><button class="secondary" onclick="resultsMap()">${icon('Map')}See on map</button></div>`
+ ${go}`
 }
 function controls(){return `<div class="filters"><label class="search">${icon('search')}<input type="search" aria-label="Search places" value="${esc(query)}" placeholder="Dish or place" oninput="query=this.value;results()"></label>${select('sort',['Default','Indicative score','My score','My value','Worth the trip'],sort,'aria-label="Sort or narrow results" onchange="sort=this.value;results()"')}</div>`}
 function featured(){
@@ -214,7 +216,7 @@ function preview(){
 function explore(){
  const list=candidates(),opts=options(),icons=chosenIcons()
  const heading=['Where are you eating?','What are you craving?','How much per person?'][stage]
- return `<section class="explore phase${stage}"><div class="picker">
+ return `${stage===0?wishBox()+'<p class="orpick meta">Or pick it in three taps</p>':''}<section class="explore phase${stage}"><div class="picker">
  <div class="steps">${names.map((n,i)=>i<stage?`<button onclick="revise(${i})" aria-label="Change ${n.toLowerCase()}: ${esc(chosen()[i])}">${pic(icons[i])}<span>${esc(region===NEAR&&!i?NEAR:chosen()[i])}</span></button>`:`<span class="${i===stage?'now':''}" ${i===stage?'aria-current="step"':''}>${n}</span>`).join('')}<button class="direct" aria-label="Search all places" onclick="clearAll();shortcut()">${icon('search')}</button></div>
  <div class="ask"><h2 class="big">${heading}</h2>${stage===2?'<p class="meta">Most are estimates from the style of place, marked with ~.</p>':''}</div>
  ${stage===0?`<div class="near">${Store.hosted?'':`<button class="nearbtn" onclick="nearMe(this)"><span class="radar">${pic('round_pushpin')}</span><span><b>Use my location</b><small>Closest places first</small></span></button>`}
