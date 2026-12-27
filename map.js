@@ -3,6 +3,7 @@ const RED='#c5221f',ORANGE='#d9480f',BROWN='#9a5b00',GREEN='#188038',TEAL='#0079
 const cuisines={
  Korean:['pot-steam',RED],Chinese:['rice',RED],Cantonese:['rice',RED],Japanese:['fish',BLUE],'Asian fusion':['noodles',BLUE],
  Vietnamese:['noodles',TEAL],Thai:['chili-hot',TEAL],Malaysian:['bowl-mix',TEAL],Indonesian:['chili-mild',TEAL],Filipino:['food-turkey',TEAL],
+ Seafood:['fish',BLUE],'Modern Australian':['silverware-fork-knife',ORANGE],
  Italian:['pasta',GREEN],Pizza:['pizza',GREEN],Mediterranean:['leaf',GREEN],Greek:['leaf',GREEN],
  Burgers:['hamburger',ORANGE],Sandwiches:['baguette',ORANGE],Mexican:['taco',ORANGE],Steakhouse:['food-steak',ORANGE],Argentinian:['grill',ORANGE],Pub:['glass-mug-variant',ORANGE],
  Bakery:['food-croissant',BROWN],'Café':['coffee',BROWN],Dessert:['cupcake',BROWN],Market:['storefront',BROWN],
@@ -22,7 +23,7 @@ function suburbPoint(sub){
 }
 function locate(r){
  const home=indexById.get(r.id)
- if(spots[r.id]&&home&&canon(home.sub)===canon(r.sub))return {at:spots[r.id],exact:true}
+ if(spots[r.id]&&home&&canon(home.sub)===canon(r.sub))return {at:spots[r.id].slice(0,2),exact:!spots[r.id][2]}
  const p=suburbPoint(r.sub);if(!p)return null
  // Fan out places that only have a suburb, so they don't sit on top of each other.
  let h=0;for(const c of r.id+r.name)h=(h*31+c.charCodeAt(0))>>>0

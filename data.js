@@ -145,7 +145,15 @@ const seed=[
 ["143","PBK Noodles","Clayton","Indonesian","House-made noodles","354 Clayton Rd","","","","","To try","",""],
 ["144","Pai Thai","Clayton","Thai","Beef-dripping fried rice","332 Clayton Rd","","","","","To try","",""],
 ["145","Tabac Bakery","Springvale","Vietnamese","Tiger roll bánh mì","296 Springvale Rd","","A few doors from Bun Bun Bakery.","","","To try","",""],
-["146","Strange Servant","Dingley Village","Café","Brunch","109 Centre Dandenong Rd","","","","","To try","",""]
+["146","Strange Servant","Dingley Village","Café","Brunch","109 Centre Dandenong Rd","","","","","To try","",""],
+["147","Waves on the Beach","Frankston","Modern Australian","Seafood chowder","2/1N Long Island Dr","","Five stars from one of Melbourne’s toughest Google reviewers. On the water.","","","To try","",""],
+["148","Roccella Lido","Frankston","Italian","Zucchini pizza and panna cotta","Long Island Dr","","Five stars from one of Melbourne’s toughest Google reviewers. A bit pricey. On the water.","","","To try","",""],
+["149","Marina Bay","Port Melbourne","Seafood","Barramundi","11 Waterfront Pl","","Five stars from one of Melbourne’s toughest Google reviewers.","","","To try","",""],
+["150","D’Lish Fish","Port Melbourne","Seafood","Fish and chips with potato cakes","3/105 Beach St","","Five stars from one of Melbourne’s toughest Google reviewers. Pricier than most fish and chip shops.","","","To try","",""],
+["151","Mama Huong","Port Melbourne","Vietnamese","Lemongrass grilled tofu bánh mì","246 Bay St","","Five stars from one of Melbourne’s toughest Google reviewers.","","","To try","",""],
+["152","Melbourne Bakehouse","Port Melbourne","Bakery","","210 Bay St","","Five stars from one of Melbourne’s toughest Google reviewers.","","","To try","",""],
+["153","Nikos Cakes","Oakleigh","Dessert","Greek coffee and cake","25 Portman St","","Five stars from one of Melbourne’s toughest Google reviewers. Expect a wait on Saturday nights.","","","To try","",""],
+["154","Young and Jacksons","CBD","Pub","","1 Swanston St","","Five stars from one of Melbourne’s toughest Google reviewers. Heritage pub opposite Flinders Street Station.","","","To try","",""]
 ].map(([id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze])=>({id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze,note:"",value:"",trip:"",paid:"",photos:[]}))
 const menus={
  "5": [
