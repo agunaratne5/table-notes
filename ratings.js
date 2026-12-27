@@ -7,7 +7,7 @@ function mergeCatalogue(saved){
    // Reuse the saved visit fields and refresh built-in menu and price notes.
    for(const k of Object.keys(out))if(!Object.hasOwn(seed[0],k)&&!['skip','occasion','date','caption','star','expected'].includes(k))delete out[k]
    if(item){
-     for(const k of ['tip','price','ref','refValue'])out[k]=item[k]
+     for(const k of ['tip','price','ref','refValue','graze'])out[k]=item[k]
      if(item.id==='5'&&!r.dish&&r.state!=='Tried')out.dish=item.dish
    }
    return out
@@ -34,11 +34,12 @@ function reviewPanel(r){
  const dishes=a.items.map(([dish,price,n,extra])=>`<li><span>${esc(dish)}<small>${[price,extra].filter(Boolean).map(esc).join(' · ')}</small></span><span class="right">${n.toFixed(1)}/10</span></li>`).join('')
  return `<section class="review"><div class="between result"><strong>${r.state==='Tried'?'Rating':'Indicative score'}</strong><span class="score">${esc(a.value)}<i>/10</i></span></div>
  ${dishes?`<p class="meta">Average of ${a.items.filter(d=>!d[3]).length} dishes</p><ul class="dishes">${dishes}</ul>`:''}
+ ${r.graze?`<p class="meta">Graze score ${esc(r.graze)}/10</p>`:''}
  ${r.refValue?`<p class="meta">Indicative value ${esc(r.refValue)}/10</p>`:''}
  <button onclick="method('${r.id}')">Scoring guide</button></section>`
 }
 function method(from=''){
- show('Scoring guide',`<h3>Indicative score</h3><p>An estimate to help you choose where to eat. Where several dishes have ratings, each food dish counts once. Drinks and separately rated ingredients stay out of the average. Places without a score stay blank.</p>
+ show('Scoring guide',`<h3>Ratings</h3><p>Ratings come from Melbourne food creators: Bangin Sangas, BeanEatsMelbs, Delish Dump and GrazeWithJake. Graze scores run high, so 0.4 comes off to line them up with the rest. Where a review had no number, the rating is an estimate from what they said. Where several dishes have ratings, each food dish counts once. Drinks and separately rated ingredients stay out of the average. Places without a score stay blank.</p>
  <h3>My score</h3><p>Food counts for 65% and value for 35%. Your score appears once you’ve rated both. Only your own ratings go into it.</p>
  <h3>Worth the trip?</h3><p>Choose “Worth the trip” if you’d plan a day around it, “If nearby” if you’d stop on the way, or “Skip” if you’d spend your money elsewhere.</p>`,from?`<button onclick="details('${from}')">Back</button>`:'')
 }
