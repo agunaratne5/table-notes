@@ -77,7 +77,7 @@ const seed=[
 ["75","Candied Bakery","Spotswood","Bakery","Choc hazelnut praline","","","","8.2","","Tried","","8.6"],
 ["76","Grazia Restaurant","Glen Iris","Italian","Pappardelle pasta","","","","8.2","","Tried","","8.6"],
 ["77","Lennox St Deli","Moonee Ponds","Sandwiches","Cotoletta","","","","9.1","","Tried","","9.5"],
-["78","Jess Lemon Bakery","Nunawading","Bakery","Dark chocolate caramel mochi","","","","8.8","","Tried","","9.2"],
+["78","Jess Lemon Bakery","Nunawading","Bakery","Dark chocolate caramel mochi","","","Broadsheet best new cafés and bakeries, 2026.","8.8","","To try","","9.2"],
 ["79","Bill & Ellie’s","Malvern East","Italian","Sesame sizzle","","","","8.8","","Tried","","9.2"],
 ["80","Bakemono Bakers","CBD","Bakery","Dubai chewy cookie","","","","8.0","","Tried","","8.4"],
 ["81","Gimme Dat Chicken","Keysborough","Korean","Raising Cane’s dupe","","","","8.5","","Tried","","8.9"],
@@ -153,7 +153,18 @@ const seed=[
 ["151","Mama Huong","Port Melbourne","Vietnamese","Lemongrass grilled tofu bánh mì","246 Bay St","","Five stars from one of Melbourne’s toughest Google reviewers.","","","To try","",""],
 ["152","Melbourne Bakehouse","Port Melbourne","Bakery","","210 Bay St","","Five stars from one of Melbourne’s toughest Google reviewers.","","","To try","",""],
 ["153","Nikos Cakes","Oakleigh","Dessert","Greek coffee and cake","25 Portman St","","Five stars from one of Melbourne’s toughest Google reviewers. Expect a wait on Saturday nights.","","","To try","",""],
-["154","Young and Jacksons","CBD","Pub","","1 Swanston St","","Five stars from one of Melbourne’s toughest Google reviewers. Heritage pub opposite Flinders Street Station.","","","To try","",""]
+["154","Young and Jacksons","CBD","Pub","","1 Swanston St","","Five stars from one of Melbourne’s toughest Google reviewers. Heritage pub opposite Flinders Street Station.","","","To try","",""],
+["155","Aftermath","Prahran","Café","Miso-maple hotcakes","154B Greville St","","Broadsheet best new cafés and bakeries, 2026. Diner with English caff and Californian influences.","","","To try","",""],
+["156","Atelier Enso","Carlton","Café","Coffee made to order","8 Raffa Pl","","Broadsheet best new cafés and bakeries, 2026.","","","To try","",""],
+["157","Bobby Stop Stealing Our Camping Chairs","Docklands","Café","Coffee or matcha","99 Spencer St","","Broadsheet best new cafés and bakeries, 2026. At Southern Cross Station.","","","To try","",""],
+["158","Dance Bakes","South Melbourne","Bakery","Mont Blanc scroll","11 Union St","","Broadsheet best new cafés and bakeries, 2026. From the Heart Bakes team. Expect a weekend queue.","","","To try","",""],
+["159","Daybaker","Abbotsford","Bakery","Morning bun or chocolate wattleseed croissant","66 Nicholson St","","Broadsheet best new cafés and bakeries, 2026. Go early, it can sell out.","","","To try","",""],
+["160","Interlude Tea & Bakery","CBD","Café","Oolong castella cake with tea","Level 1, 62 Little La Trobe St","","Broadsheet best new cafés and bakeries, 2026. Chinese and Japanese teas.","","","To try","",""],
+["161","Itera","Brunswick","Bakery","Canelés and gluten-free sourdough","4A Ballarat St","","Broadsheet best new cafés and bakeries, 2026. Everything is gluten-free.","","","To try","",""],
+["162","Kamarana","Yarraville","Café","Gado-gado sandwich","11 Murray St","","Broadsheet best new cafés and bakeries, 2026. Indonesian-inspired.","","","To try","",""],
+["163","Regulars","CBD","Café","Dirty coffee or filter","38 Little La Trobe St","","Broadsheet best new cafés and bakeries, 2026.","","","To try","",""],
+["164","Sabi Sounds","Hawthorn","Café","Batch brew","Glenferrie Rd","","Broadsheet best new cafés and bakeries, 2026. Café, bar and record store.","","","To try","",""],
+["165","Wembley Coffee & Food","Yarraville","Café","Rizogalo rice pudding","10 Wembley Ave","","Broadsheet best new cafés and bakeries, 2026. Greek-inspired. Try the takeaway spanakopita too.","","","To try","",""]
 ].map(([id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze])=>({id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze,note:"",value:"",trip:"",paid:"",photos:[]}))
 const menus={
  "5": [
@@ -279,3 +290,5 @@ const menus={
   ]
  ]
 }
+// Rated by someone else, but still on the want-to-go list until a visit is logged.
+const wishlist=new Set(['78'])

@@ -17,7 +17,8 @@ function mergeCatalogue(saved){
 }
 // Anything with a rating has been tried. Archive is left alone.
 const rated=r=>!!(r.food||r.value||assessment(r).value)
-function settle(r){const state=!states.includes(r.state)||r.state==='To try'?(rated(r)?'Tried':'To try'):r.state;return state===r.state?r:{...r,state}}
+function settle(r){if(wishlist.has(r.id)&&r.state!=='Archive'&&![r.food,r.value,r.date,r.note,r.paid].some(Boolean))return r.state==='To try'?r:{...r,state:'To try'}
+ const state=!states.includes(r.state)||r.state==='To try'?(rated(r)?'Tried':'To try'):r.state;return state===r.state?r:{...r,state}}
 function assessment(r){
  const s=indexById.get(r.id)||r
  const items=Object.hasOwn(menus,r.id)?menus[r.id]:[]
@@ -32,7 +33,7 @@ function reviewPanel(r){
  const a=assessment(r)
  if(!a.value)return ''
  const dishes=a.items.map(([dish,price,n,extra])=>`<li><span>${esc(dish)}<small>${[price,extra].filter(Boolean).map(esc).join(' · ')}</small></span><span class="right">${n.toFixed(1)}/10</span></li>`).join('')
- return `<section class="review"><div class="between result"><strong>${r.state==='Tried'?'Rating':'Indicative score'}</strong><span class="score">${esc(a.value)}<i>/10</i></span></div>
+ return `<section class="review"><div class="between result"><strong>Rating</strong><span class="score">${esc(a.value)}<i>/10</i></span></div>
  ${dishes?`<p class="meta">Average of ${a.items.filter(d=>!d[3]).length} dishes</p><ul class="dishes">${dishes}</ul>`:''}
  ${r.graze?`<p class="meta">Graze score ${esc(r.graze)}/10</p>`:''}
  ${r.refValue?`<p class="meta">Indicative value ${esc(r.refValue)}/10</p>`:''}
