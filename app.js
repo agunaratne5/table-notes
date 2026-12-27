@@ -12,7 +12,7 @@ const mine=r=>score(r)||r.food
 const number=r=>mine(r)!==''?`<span class="score">${esc(mine(r))}<i>/10</i></span>`:''
 const image=r=>r.photos[0]||(r.id==='0'?'slice.webp':'')
 const photo=r=>`<span class="pic${r.photos.length?'':' cut'}"><img src="${esc(image(r))}" alt="${esc(r.dish||r.name)}">${!r.photos.length?'<em>Sample image</em>':''}</span>`
-function glyph(r){return image(r)?`<img class="thumb${r.photos.length?'':' cutthumb'}" alt="" src="${esc(image(r))}">`:foodBadge(r.type)}
+function glyph(r){return image(r)?`<img class="thumb${r.photos.length?'':' cutthumb'}" alt="" src="${esc(image(r))}">`:foodBadge(r)}
 const mapsLink=r=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.name,r.address,r.sub==='CBD'?'Melbourne':r.sub,'Victoria Australia'].filter(Boolean).join(', '))
 function row(r,short=false){
  const a=assessment(r)
@@ -40,9 +40,9 @@ $('nav').innerHTML=['Guide','Map','Journal'].map(k=>`<a href="#${k.toLowerCase()
 if(tab==='Map'){mapView();return}
 leaveMap()
 main.innerHTML=`<div class="wrap"><header><div class="mast"><h1>${tab==='Guide'?'<span class="logo">Table<i>Notes</i></span>':'My journal'}</h1></div><div class="flex"><button class="circle mobile" aria-label="More options" onclick="more()">${icon('more')}</button><button class="primary add" aria-label="Add place" onclick="edit()">${icon('plus')}<span>Add place</span></button></div></header>${tab==='Journal'?journal():`${tab==='Guide'&&stage<3?explore():''}<section id="places"><div class="between sectionhead"><h2>${tab==='Guide'&&stage===3&&(region||crave||budget)?'Here you go':'My restaurants'}</h2><span class="flex"><span class="meta" aria-live="polite" id="count"></span>${tab==='Guide'&&stage===3&&(region||crave||budget)?'<button onclick="clearAll()">Start over</button>':''}</span></div>${choices()}${controls()}${tabs()}<div id="list"></div></section>`}<div class="foot"><button onclick="plan()">How to use</button><button onclick="backup()">Data & backups</button></div></div>`;results()}
-function results(){if(tab==='Map'){mapResults();return}if(!$('#list'))return;let x=filtered();if($('#count'))$('#count').textContent=x.length+' '+(filter==='All'?'active':'results')
+function results(){if(tab==='Map'){mapResults();return}if(!$('#list')){reveal();return}let x=filtered();if($('#count'))$('#count').textContent=x.length+' '+(filter==='All'?'active':'results')
 let note=({'My score':'Only visits with both food and value ratings.','My value':'Sorted by your value rating.','Indicative score':'Highest first. Includes estimates. Unscored entries are hidden.'})[sort]||''
-$('#list').innerHTML=`<div class="between help">${x.length&&filter!=='Archive'&&stage<3?`<button class="drawbutton" onclick="pick()"> Pick for me</button>`:''}<span class="tiny">${note||''}</span><button onclick="method()">Scoring guide</button></div>`+(x.length?x.map(r=>row(r)).join(''):'<div class="empty"><h3>No matching places</h3><p>Try another search or clear the filters.</p><button onclick="clearAll(true)">Clear filters</button></div>')}
+$('#list').innerHTML=`<div class="between help">${x.length&&filter!=='Archive'&&stage<3?`<button class="drawbutton" onclick="pick()"> Pick for me</button>`:''}<span class="tiny">${note||''}</span><button onclick="method()">Scoring guide</button></div>`+(x.length?x.map(r=>row(r)).join(''):'<div class="empty"><h3>No matching places</h3><p>Try another search or clear the filters.</p><button onclick="clearAll(true)">Clear filters</button></div>');reveal()}
 function journal(){let list=rows.filter(r=>r.state==='Tried');return `<section class="journal"><p class="meta">${list.length} tried · ${list.filter(r=>r.trip==='Worth the trip').length} worth the trip · ${list.filter(r=>!rated(r)).length} awaiting a rating</p><h2>My visits</h2>${list.map(r=>row(r)).join('')||empty('Your first review will appear here.')}<h2>How I rate</h2><p>Food counts for 65% and value for 35%. A single rating stays separate until both are in.</p><button onclick="method()">See the scoring guide</button></section>`}
 function openGuide(){
  if(modal.open)modal.close()

@@ -133,14 +133,14 @@ function placePins(){
  if(!map)return
  const z=map.getZoom(),list=groups(mapped(),z),keep=new Set(),boxes=list.map(g=>[g.x-21,g.y-21,g.x+21,g.y+21])
  for(const [i,g] of list.entries()){
-  const one=g.items.length===1,r=g.items[0].r,key=one?r.id+(r.id===picked?'*':'')+r.type+r.name:g.items.map(p=>p.r.id).join()
+  const one=g.items.length===1,r=g.items[0].r,key=one?r.id+(r.id===picked?'*':'')+r.type+r.name+r.dish:g.items.map(p=>p.r.id).join()
   keep.add(key)
   let pin=pins.get(key)
   if(!pin){
    const el=document.createElement('button')
    if(one){
     el.className='gpin'+(r.id===picked?' picked':'');el.setAttribute('aria-label',r.name+', '+r.type)
-    el.innerHTML=`<span class="dot">${pic(typeIcon(r.type))}</span><span class="tag">${esc(shortName(r))}${rating(r)?`<i>${rating(r).toFixed(1)}</i>`:''}</span>`
+    el.innerHTML=`<span class="dot">${pic(placeIcon(r))}</span><span class="tag">${esc(shortName(r))}${rating(r)?`<i>${rating(r).toFixed(1)}</i>`:''}</span>`
     el.onclick=e=>{e.stopPropagation();openPin(r.id)}
    }else{
     el.className='gpin many';el.setAttribute('aria-label',g.items.length+' places. Zoom in');el.innerHTML=`<span class="dot" style="--s:${Math.min(66,44+g.items.length)}px">${pic(craveIcon(topCraving(g.items)))}</span><span class="num">${g.items.length}</span>`
@@ -215,7 +215,7 @@ function drawSheet(){
  if(r&&p){
   const n=rating(r),price=priceText(r)
   box.className='gsheet card'
-  box.innerHTML=`<div class="gcard">${image(r)?`<img class="thumb${r.photos.length?'':' cutthumb'}" alt="" src="${esc(image(r))}">`:foodBadge(r.type)}<div class="copy"><h2>${esc(r.name)}</h2><p class="meta">${n?`<b>${n.toFixed(1)}</b> · `:''}${[r.type,r.sub,price,away(r)].filter(Boolean).map(esc).join(' · ')}</p>${r.dish?`<p>${esc(r.dish)}</p>`:''}${p.exact?'':'<p class="tiny">Approximate spot. Tap Directions for the exact address.</p>'}</div><button class="circle" aria-label="Close" onclick="openPin('')">${icon('close')}</button></div>
+  box.innerHTML=`<div class="gcard">${image(r)?`<img class="thumb${r.photos.length?'':' cutthumb'}" alt="" src="${esc(image(r))}">`:foodBadge(r)}<div class="copy"><h2>${esc(r.name)}</h2><p class="meta">${n?`<b>${n.toFixed(1)}</b> · `:''}${[r.type,r.sub,price,away(r)].filter(Boolean).map(esc).join(' · ')}</p>${r.dish?`<p>${esc(r.dish)}</p>`:''}${p.exact?'':'<p class="tiny">Approximate spot. Tap Directions for the exact address.</p>'}</div><button class="circle" aria-label="Close" onclick="openPin('')">${icon('close')}</button></div>
   <div class="actions"><button class="primary" onclick="details('${r.id}')">View place</button><a class="secondary" target="_blank" rel="noopener" href="${esc(mapsLink(r))}">Directions</a></div>`
   return
  }
@@ -225,8 +225,8 @@ function drawSheet(){
  const top=box.querySelector('.list')?.scrollTop||0
  box.className='gsheet'+(sheetOpen?' open':'')
  box.innerHTML=`<div class="gbar"><button class="ghandle" aria-expanded="${sheetOpen}" onclick="sheetOpen=!sheetOpen;drawSheet()"><b>${seen.length} ${seen.length===1?'place':'places'} in view</b></button>${seen.length&&filter!=='Archive'?`<button class="gpick" onclick="pick()">${pic('game_die')}Pick for me</button>`:all.length>off.length?'<button class="gpick" onclick="fitMap()">Show results</button>':''}</div>
- <div class="gcards" data-ids="${ids}" onscroll="swiped(this)">${seen.slice(0,30).map(r=>`<button class="mini" data-id="${r.id}" onclick="openPin('${r.id}')">${pic(typeIcon(r.type))}<span><b>${esc(shortName(r))}</b><small>${[away(r)||r.type,priceText(r)].map(esc).join(' · ')}</small></span>${rating(r)?`<i>${rating(r).toFixed(1)}</i>`:''}</button>`).join('')}</div>
- <div class="list">${seen.map(r=>`<button class="row" onclick="openPin('${r.id}')">${foodBadge(r.type)}<span class="copy"><strong>${esc(r.name)}</strong><small>${[away(r),r.type,r.sub,r.dish].filter(Boolean).map(esc).join(' · ')}</small></span>${rating(r)?`<span class="right summary"><strong>${rating(r).toFixed(1)}</strong></span>`:''}</button>`).join('')||`<p class="meta">${all.length?'Nothing here. Move the map or tap Show results.':'No matching places. Try another filter.'}</p>`}${off.length?`<p class="tiny">Not on the map yet, no suburb: ${off.map(r=>esc(r.name)).join(', ')}.</p>`:''}</div>`
+ <div class="gcards" data-ids="${ids}" onscroll="swiped(this)">${seen.slice(0,30).map(r=>`<button class="mini" data-id="${r.id}" onclick="openPin('${r.id}')">${pic(placeIcon(r))}<span><b>${esc(shortName(r))}</b><small>${[away(r)||r.type,priceText(r)].map(esc).join(' · ')}</small></span>${rating(r)?`<i>${rating(r).toFixed(1)}</i>`:''}</button>`).join('')}</div>
+ <div class="list">${seen.map(r=>`<button class="row" onclick="openPin('${r.id}')">${foodBadge(r)}<span class="copy"><strong>${esc(r.name)}</strong><small>${[away(r),r.type,r.sub,r.dish].filter(Boolean).map(esc).join(' · ')}</small></span>${rating(r)?`<span class="right summary"><strong>${rating(r).toFixed(1)}</strong></span>`:''}</button>`).join('')||`<p class="meta">${all.length?'Nothing here. Move the map or tap Show results.':'No matching places. Try another filter.'}</p>`}${off.length?`<p class="tiny">Not on the map yet, no suburb: ${off.map(r=>esc(r.name)).join(', ')}.</p>`:''}</div>`
  box.querySelector('.list').scrollTop=top;box.querySelector('.gcards').scrollLeft=keepAt
  let y0;const bar=box.querySelector('.gbar');bar.ontouchstart=e=>{y0=e.touches[0].clientY};bar.ontouchend=e=>{const d=e.changedTouches[0].clientY-y0;if(Math.abs(d)>24&&sheetOpen===d>0){e.preventDefault();sheetOpen=d<0;drawSheet()}}
 }

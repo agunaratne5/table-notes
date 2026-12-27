@@ -8,8 +8,31 @@ const typeIcons={Bakery:'croissant','Café':'hot_beverage',Dessert:'shortcake',B
  Italian:'spaghetti',Pizza:'pizza',Greek:'stuffed_flatbread',Mediterranean:'green_salad',Turkish:'stuffed_flatbread',Lebanese:'falafel',
  Pub:'clinking_beer_mugs',Steakhouse:'cut_of_meat',Argentinian:'cut_of_meat',Seafood:'shrimp','Wine bar':'wine_glass',French:'baguette_bread',Mexican:'taco',Market:'shopping_bags','Asian fusion':'oden','Modern Australian':'fork_and_knife_with_plate'}
 const typeIcon=type=>typeIcons[type]||'fork_and_knife_with_plate'
+// A place's own icon follows what you'd order there: the dish first, then the name, then the style of place. First match wins.
+const dishIcons=[
+ [/crookie|cookie/,'cookie'],[/croissant|pain au|suisse|morning bun/,'croissant'],[/doughnut|donut/,'doughnut'],[/croffle|waffle/,'waffle'],[/hotcake|(?<!chive )pancake/,'pancakes'],[/curry pie|meat pie|\bpie\b/,'pie'],[/bagel/,'bagel'],
+ [/lobster roll/,'lobster'],[/praline|chocolate bar/,'chocolate_bar'],[/rice pudding/,'custard'],[/hot dog/,'hot_dog'],[/katsu sandwich|egg sando|sando\b|toastie|la veneta|focaccia|^sandwich$|(cold cut|salumi|chicken|gado-gado) sandwich/,'sandwich'],
+ [/banh mi|baguette|cheesesteak|\bsub\b|rocco roll/,'baguette_bread'],
+ [/canes\b|schnitzel|cotoletta|markos special|fried chicken(?! (thigh )?burger)|tenders|braised duck|soy-braised|peking duck|roast duck/,'poultry_leg'],
+ [/smash|burger/,'hamburger'],[/pizza/,'pizza'],
+ [/fish and chips|seafood chowder|barramundi/,'fish'],[/fries|chips/,'french_fries'],
+ [/taco/,'taco'],[/burrito/,'burrito'],[/souvlaki|gyros|kebab|gozleme/,'stuffed_flatbread'],[/fatteh|hummus|falafel/,'falafel'],[/crab curry/,'curry_rice'],[/pork chop rice/,'cooked_rice'],[/^flatbread|^roti|naan/,'flatbread'],
+ [/tsukune|skewer|robata/,'oden'],[/ribs?\b|galbi|lamb skewer/,'meat_on_bone'],
+ [/pasta|pappardelle|spaghetti|lasagne|gnocchi/,'spaghetti'],
+ [/dumpling|bao\b/,'dumpling'],[/rice rolls/,'takeout_box'],[/shengjian/,'dumpling'],
+ [/ramen|noodle|laksa|\bmee\b|teow|pho\b|bun with|soup/,'steaming_bowl'],
+ [/sushi|maki|salmon/,'sushi'],[/tonkatsu|teishoku|chawanmushi/,'bento_box'],[/hamburg/,'cooking'],
+ [/bibimbap|haejang|chive pancake|jjigae|stew/,'pot_of_food'],[/curry|padang/,'curry_rice'],[/fried rice|with rice|hoppers/,'cooked_rice'],
+ [/bbq|crying tiger|tartare|cumin|crispy pork|roast|steak|beef/,'cut_of_meat'],[/hunan|chong ?qing|sichuan|spice/,'hot_pepper'],
+ [/castella|cake|mont blanc|sticky date|pudding|sweet|praline|dessert/,'shortcake'],[/cinnamon|scroll/,'croissant'],[/mochi/,'dango'],[/canele|sourdough|bread/,'bread'],
+ [/brunch/,'cooking'],[/coffee|brew|filter/,'hot_beverage'],[/kare/,'pot_of_food']
+]
+const iconByDish=text=>{const t=canon(text||'');return t&&dishIcons.find(([k])=>k.test(t))?.[1]}
+// Places whose dish line doesn't say it.
+const iconFixes={46:'shopping_bags',125:'poultry_leg'}
+const placeIcon=r=>(indexById.get(r.id)?.dish===r.dish&&iconFixes[r.id])||iconByDish(r.dish)||iconByDish(shortName(r))||typeIcon(r.type)
 const pic=(name,cls='')=>`<img class="ico ${cls}" src="food/${name}.webp" alt="" width="72" height="72" draggable="false">`
-const foodBadge=type=>`<span class="glyph badge">${pic(typeIcon(type))}</span>`
+const foodBadge=r=>`<span class="glyph badge">${pic(placeIcon(r))}</span>`
 
 // ---- Where
 const NEAR='Near me',radii=[2,5,10,20]
@@ -120,6 +143,26 @@ function countUp(el,to,word){
 }
 document.addEventListener('click',e=>{const h=e.target.closest?.('.heart');if(h&&h.getAttribute('aria-pressed')!=='true'){burst(h,'star',8,60);buzz(10)}},true)
 
+// Things below the fold wait, then slide up and pop as they scroll into view. What's already on screen just shows.
+let watcher
+function reveal(){
+ watcher?.disconnect();if(calm()||!window.IntersectionObserver)return
+ watcher=new IntersectionObserver(list=>{
+  let n=0
+  for(const e of list)if(e.isIntersecting){
+   const el=e.target;watcher.unobserve(el);el.style.setProperty('--d',Math.min(n++,8)*45+'ms');el.classList.replace('wait','come')
+   el.addEventListener('animationend',v=>{if(v.target===el)el.classList.remove('come')})
+  }
+ },{rootMargin:'0px 0px -5% 0px'})
+ const els=[...document.querySelectorAll('#list .row,.journal .row,.journal h2,.feature,.sectionhead')],low=els.map(el=>el.getBoundingClientRect().top>innerHeight)
+ els.forEach((el,i)=>{if(low[i]){el.classList.add('wait');watcher.observe(el)}})
+}
+let turning=false
+addEventListener('scroll',()=>{
+ if(turning||calm())return
+ turning=true;requestAnimationFrame(()=>{turning=false;const el=$('.feature .cut img');if(!el)return;const b=el.parentElement.getBoundingClientRect(),k=Math.max(-1,Math.min(1,(b.top+b.height/2-innerHeight/2)/innerHeight));el.style.transform=`rotate(${(k*-22).toFixed(2)}deg) scale(${(1-Math.abs(k)*.14).toFixed(3)})`})
+},{passive:true})
+
 // ---- Near me. The position stays in this tab: it is never saved or sent anywhere.
 const suburbName=k=>k.replace(/(^|[\s-])[a-z]/g,c=>c.toUpperCase()).replace('Cbd','CBD')
 function getPosition(){return new Promise((ok,no)=>{
@@ -190,9 +233,9 @@ function pick(){
  if(!list.length){toast('No matching places. Try a different filter.');return}
  const r=list[Math.floor(Math.random()*list.length)];previousDraw=r.id
  const still=calm()||all.length<2,strip=still?[r]:[...Array(17)].map((_,i)=>all[Math.floor(Math.random()*all.length)]).concat(r)
- show('Pick for me',`<div class="draw${still?' done':''}"><div class="reel"><div class="strip">${strip.map(x=>`<div>${pic(typeIcon(x.type))}</div>`).join('')}</div></div>
+ show('Pick for me',`<div class="draw${still?' done':''}"><div class="reel"><div class="strip">${strip.map(x=>`<div>${pic(placeIcon(x))}</div>`).join('')}</div></div>
  <div class="landed" aria-live="polite"><p class="meta">${esc([r.type,r.sub,priceText(r),away(r)].filter(Boolean).join(' · '))}</p><h2>${esc(r.name)}</h2><p>${esc(r.dish||'Explore the menu')}</p><div class="actions"><button class="primary" onclick="details('${r.id}')">View place</button>${all.length>1?'<button class="secondary" onclick="pick()">Spin again</button>':''}<a class="secondary" href="${esc(mapsLink(r))}" target="_blank" rel="noopener">Directions</a></div></div></div>`)
  if(still)return
  const box=$('.draw'),s=box.querySelector('.strip'),spin=s.animate([{transform:'translateY(0)'},{transform:`translateY(-${(strip.length-1)*100/strip.length}%)`}],{duration:1500,easing:'cubic-bezier(.15,.75,.2,1)',fill:'forwards'})
- spin.finished.then(()=>{if(!box.isConnected)return;box.classList.add('done');buzz([12,40,18]);burst(box.querySelector('.reel'),[typeIcon(r.type),'party_popper','star'],14,140)},()=>{})
+ spin.finished.then(()=>{if(!box.isConnected)return;box.classList.add('done');buzz([12,40,18]);burst(box.querySelector('.reel'),[placeIcon(r),'party_popper','star'],14,140)},()=>{})
 }
