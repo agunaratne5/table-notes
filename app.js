@@ -16,7 +16,8 @@ function glyph(r){return image(r)?`<img class="thumb${r.photos.length?'':' cutth
 const mapsLink=r=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.name,r.address,r.sub==='CBD'?'Melbourne':r.sub,'Victoria Australia'].filter(Boolean).join(', '))
 function row(r,short=false){
  const a=assessment(r)
- const info=short?[r.sub,r.type]:[r.sub,r.dish||a.items[0]?.[0]||r.type,r.paid?'$'+r.paid+' paid':r.expected?'$'+r.expected:r.price]
+ const info=short?[r.sub,r.type]:[r.sub,r.dish||a.items[0]?.[0]||r.type,r.paid?'$'+r.paid+' paid':priceText(r)]
+ if(me&&!short)info.unshift(away(r))
  let side=`<span class="status">${status(r)}</span>`
  if(a.value)side=`<strong>${a.value}<span class="tiny">/10</span></strong><small>Rating</small>`
  if(r.state==='Tried'&&mine(r)&&sort!=='Indicative score')side=number(r)+`<small>${score(r)?'My score':'Food'}</small>`
@@ -26,6 +27,7 @@ function change(f,scroll=false){filter=f;sort='Default';query='';render();if(scr
 function tabs(){return `<div class="tabs">${['All','To try','Tried','Favourites','Archive'].map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" onclick="change('${f}')">${f}</button>`).join('')}</div>`}
 function filtered(){
 let list=rows.filter(r=>(filter==='All'?r.state!=='Archive':filter==='Favourites'?r.star==='yes'&&r.state!=='Archive':filter===r.state)&&matches(r)&&canon([r.name,r.sub,r.type,r.dish,r.note,r.skip||'',r.occasion||'',r.trip,r.tip,r.address,dishSearch(r)].join(' ')).includes(canon(query.trim())))
+if(sort==='Default'&&region===NEAR)list.sort((a,b)=>km(a)-km(b))
 if(sort==='My score')list=list.filter(r=>r.state==='Tried'&&score(r)).sort((a,b)=>score(b)-score(a))
 if(sort==='My value')list=list.filter(r=>r.state==='Tried'&&r.value!=='').sort((a,b)=>b.value-a.value)
 if(sort==='Indicative score')list=list.filter(r=>assessment(r).value).sort((a,b)=>assessment(b).value-assessment(a).value)
@@ -37,10 +39,10 @@ tab=({map:'Map',journal:'Journal'})[location.hash.slice(1)]||'Guide'
 $('nav').innerHTML=['Guide','Map','Journal'].map(k=>`<a href="#${k.toLowerCase()}" onclick="if(location.hash===this.hash){event.preventDefault();openGuide()}" ${tab===k?'aria-current="page"':''}>${icon(k)}${k==='Guide'?'My list':k}</a>`).join('')
 if(tab==='Map'){mapView();return}
 leaveMap()
-main.innerHTML=`<div class="wrap"><header><div class="mast"><h1>${tab==='Guide'?'<span class="logo">Table<i>Notes</i></span>':'My journal'}</h1></div><div class="flex"><button class="circle mobile" aria-label="More options" onclick="more()">${icon('more')}</button><button class="primary add" aria-label="Add place" onclick="edit()">${icon('plus')}<span>Add place</span></button></div></header>${tab==='Journal'?journal():`${tab==='Guide'&&stage<3?explore():''}<section id="places"><div class="between sectionhead"><h2>My restaurants</h2><span class="meta" aria-live="polite" id="count"></span></div>${choices()}${controls()}${tabs()}<div id="list"></div></section>`}<div class="foot"><button onclick="plan()">How to use</button><button onclick="backup()">Data & backups</button></div></div>`;results()}
+main.innerHTML=`<div class="wrap"><header><div class="mast"><h1>${tab==='Guide'?'<span class="logo">Table<i>Notes</i></span>':'My journal'}</h1></div><div class="flex"><button class="circle mobile" aria-label="More options" onclick="more()">${icon('more')}</button><button class="primary add" aria-label="Add place" onclick="edit()">${icon('plus')}<span>Add place</span></button></div></header>${tab==='Journal'?journal():`${tab==='Guide'&&stage<3?explore():''}<section id="places"><div class="between sectionhead"><h2>${tab==='Guide'&&stage===3&&(region||crave||budget)?'Here you go':'My restaurants'}</h2><span class="flex"><span class="meta" aria-live="polite" id="count"></span>${tab==='Guide'&&stage===3&&(region||crave||budget)?'<button onclick="clearAll()">Start over</button>':''}</span></div>${choices()}${controls()}${tabs()}<div id="list"></div></section>`}<div class="foot"><button onclick="plan()">How to use</button><button onclick="backup()">Data & backups</button></div></div>`;results()}
 function results(){if(tab==='Map'){mapResults();return}if(!$('#list'))return;let x=filtered();if($('#count'))$('#count').textContent=x.length+' '+(filter==='All'?'active':'results')
 let note=({'My score':'Only visits with both food and value ratings.','My value':'Sorted by your value rating.','Indicative score':'Highest first. Includes estimates. Unscored entries are hidden.'})[sort]||''
-$('#list').innerHTML=`<div class="between help">${x.length&&filter!=='Archive'?`<button class="drawbutton" onclick="pick()"> Pick for me</button>`:''}<span class="tiny">${note||''}</span><button onclick="method()">Scoring guide</button></div>`+(x.length?x.map(r=>row(r)).join(''):'<div class="empty"><h3>No matching places</h3><p>Try another search or clear the filters.</p><button onclick="clearAll(true)">Clear filters</button></div>')}
+$('#list').innerHTML=`<div class="between help">${x.length&&filter!=='Archive'&&stage<3?`<button class="drawbutton" onclick="pick()"> Pick for me</button>`:''}<span class="tiny">${note||''}</span><button onclick="method()">Scoring guide</button></div>`+(x.length?x.map(r=>row(r)).join(''):'<div class="empty"><h3>No matching places</h3><p>Try another search or clear the filters.</p><button onclick="clearAll(true)">Clear filters</button></div>')}
 function journal(){let list=rows.filter(r=>r.state==='Tried');return `<section class="journal"><p class="meta">${list.length} tried · ${list.filter(r=>r.trip==='Worth the trip').length} worth the trip · ${list.filter(r=>!rated(r)).length} awaiting a rating</p><h2>My visits</h2>${list.map(r=>row(r)).join('')||empty('Your first review will appear here.')}<h2>How I rate</h2><p>Food counts for 65% and value for 35%. A single rating stays separate until both are in.</p><button onclick="method()">See the scoring guide</button></section>`}
 function openGuide(){
  if(modal.open)modal.close()
@@ -64,7 +66,7 @@ ${r.dish?`<h3>${r.state==='Tried'?'My order':r.state==='Archive'?'Dish':'On the 
 ${r.tip?`<p>${esc(r.tip)}</p>`:''}
 ${r.skip?`<h3>Skip</h3><p>${esc(r.skip)}</p>`:""}${r.occasion?`<h3>Best for</h3><p>${esc(r.occasion)}</p>`:""}
 ${r.note?`<h3>My notes</h3><p style="white-space:pre-line">${esc(r.note)}</p>`:''}
-${r.price||r.expected?`<p class="meta">Indicative price · ${esc(r.expected?'$'+r.expected:r.price)}</p>`:''}
+<p class="meta">${knownBand(r)<0?'Estimated':'Listed'} price · ${esc(priceText(r))} per person${me&&away(r)?' · '+esc(away(r))+' away':''}</p>
 ${reviewPanel(r)}
 <div class="actions">${r.state==='Archive'?`<button class="secondary" onclick="move('${id}','To try')">Restore to list</button>`:`<button class="primary" onclick="edit('${id}',true)">Log visit</button>`}<a class="secondary" href="${esc(link)}" target="_blank" rel="noopener">Open in Maps</a>${tab!=='Map'&&locate(r)?`<button class="secondary" onclick="showOnMap('${id}')">Show on map</button>`:''}</div>${r.state!=='Archive'?`<button onclick="move('${id}','Archive')">Archive place</button>`:''}`,heart(r)+`<button onclick="edit('${id}')">Edit</button>`)}
 function toast(msg,undo){clearTimeout(toastid);$('#message').textContent=msg;if(undo){let b=document.createElement('button');b.textContent='Undo';b.onclick=undo;$('#message').append(b)}toastid=setTimeout(()=>$('#message').replaceChildren(),5500)}
@@ -96,7 +98,7 @@ async function compress(file){let img=new Image(),url=URL.createObjectURL(file);
 
 
 function more(){show('Options','<div class="actions"><button class="secondary" onclick="plan()">How to use</button><button class="secondary" onclick="backup()">Data & backups</button></div>')}
-function plan(){show('How to use',`<h2>Table Notes</h2><h3>Pick a place</h3><p>Choose an area, cuisine and price. Tap any step to change it. Use “Pick for me” to draw a restaurant from the matches.</p><h3>Keep a memory</h3><p>Open a place and tap Log visit. Add photos, the order and your verdict. Make a postcard to keep a copy of the meal. Only the postcard caption is shared. Private notes and spend stay off the postcard.</p><h3>Keep a backup</h3><p>${savedWhere()} Data & backups makes a copy you can restore later.</p><button onclick="method()">Scoring guide</button>`)}
+function plan(){show('How to use',`<h2>Table Notes</h2><h3>Pick a place</h3><p>Say where, what and how much. Start from your location or a suburb to see the closest first. Tap any answer to change it, or let “Pick for me” decide. Prices with a ~ are estimates from the style of place. Your location is only used on this page and never saved.</p><h3>Keep a memory</h3><p>Open a place and tap Log visit. Add photos, the order and your verdict. Make a postcard to keep a copy of the meal. Only the postcard caption is shared. Private notes and spend stay off the postcard.</p><h3>Keep a backup</h3><p>${savedWhere()} Data & backups makes a copy you can restore later.</p><button onclick="method()">Scoring guide</button>`)}
 const download=Store.download
 const savedWhere=()=>Store.mode==='cloud'?'Your edits and photos save to your Claude account, so they follow you between phone and computer. Only you can see them.':'Your edits and photos live in this browser on this device. Clearing site data removes them.'
 async function saveBackup(){try{await download('Worth-the-Trip.json',JSON.stringify(await Store.exportRows(rows)),'application/json')}catch{$('#err').textContent='Couldn’t read one of your photos. Try again.'}}
