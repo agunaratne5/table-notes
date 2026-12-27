@@ -6,6 +6,7 @@ const cuisines={
  Italian:['pasta',GREEN],Pizza:['pizza',GREEN],Mediterranean:['leaf',GREEN],Greek:['leaf',GREEN],
  Burgers:['hamburger',ORANGE],Sandwiches:['baguette',ORANGE],Mexican:['taco',ORANGE],Steakhouse:['food-steak',ORANGE],Argentinian:['grill',ORANGE],Pub:['glass-mug-variant',ORANGE],
  Bakery:['food-croissant',BROWN],'Café':['coffee',BROWN],Dessert:['cupcake',BROWN],Market:['storefront',BROWN],
+ Uyghur:['grill',PURPLE],'Sri Lankan':['chili-mild',PURPLE],Cambodian:['bowl-mix',TEAL],
  Turkish:['sausage',PURPLE],Lebanese:['sausage',PURPLE],French:['glass-wine',WINE],'Wine bar':['glass-wine',WINE]
 }
 const cuisine=type=>cuisines[type]||['silverware-fork-knife','#5f6368']

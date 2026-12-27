@@ -10,7 +10,7 @@ const seed=[
 ["8","Republic Economica","South Yarra","Café","","160 Toorak Rd","$20–40","Check the walk-in policy for groups under 15.","","","To try","",""],
 ["9","Ten Don San","CBD","Japanese","","","$20–40","Marked permanently closed in Maps.","","","Archive","",""],
 ["10","Marko’s Schnitzel","Moorabbin","Sandwiches","Markos Special","","Under $20","Chicken schnitzel sub or pita.","9.3","9","Tried","",""],
-["11","Bun Bun Bakery","Springvale","Vietnamese","Crispy pork bánh mì","","$9","Try a tiger roll as well.","9.2","10","Tried","",""],
+["11","Bun Bun Bakery","Springvale","Vietnamese","Crispy pork bánh mì","1/288 Springvale Rd","$9","Try a tiger roll as well. Cash or PayID, no seating. Expect a queue on weekends.","9.2","10","Tried","",""],
 ["12","Hong’s Dumplings","Box Hill South","Chinese","Shengjianbao","","","","9.2","","Tried","","9.5"],
 ["13","Rocco’s Deli","Yarraville","Sandwiches","Rocco Roll","","$17.50","Prosciutto, chicken, hot sopressa, cheese, olives and roasted capsicum.","9.0","8.5","Tried","",""],
 ["14","Krispy’s","Melbourne","Burgers","OG smash burger","","","","9.0","","Tried","",""],
@@ -134,7 +134,18 @@ const seed=[
 ["132","Mansae Korean BBQ Burwood","Burwood East","Korean","","","","","9.5","","Tried","","9.9"],
 ["133","France-Soir","South Yarra","French","Steak tartare","","","","8.8","","Tried","","9.2"],
 ["134","Seven Star Pocha","CBD","Korean","","","","","8.0","","Tried","","8.4"],
-["135","Zita’s Focaccia","South Yarra","Sandwiches","Eggplant parma","","","","9.4","","Tried","","9.8"]
+["135","Zita’s Focaccia","South Yarra","Sandwiches","Eggplant parma","","","","9.4","","Tried","","9.8"],
+["136","Secret Souv","Ashwood","Greek","Charcoal lamb or chicken souvlaki","1/3 Yertchuk Ave","","Family-run charcoal souvlaki shop.","","","To try","",""],
+["137","Bay Aka BBQ","Clayton","Uyghur","Charcoal lamb skewers with flatbread","276 Clayton Rd","","Also try the hand-pulled noodles and pilaf. Small spot.","","","To try","",""],
+["138","Andzero","Glen Waverley","Japanese","Katsu sandwich or teishoku set","696 High Street Rd","","Best for brunch or lunch. Check dinner hours.","","","To try","",""],
+["139","Elephant Corridor","Glen Waverley","Sri Lankan","Hoppers, kotthu roti and mud crab curry","179 Coleman Pde","","Sri Lankan and North Indian. Good for groups.","","","To try","",""],
+["140","My Cambodia","Springvale","Cambodian","Lok lak and Phnom Penh noodle soup","28 Buckingham Ave","","No-frills and busy. Good to share.","","","To try","",""],
+["141","Le Charme","Glen Waverley","Cantonese","Pineapple bun with butter and pork chop rice","107 Kingsway","","Hong Kong-style café. Try the yeunyeung, a coffee and tea mix.","","","To try","",""],
+["142","Ducklicious","Clayton","Chinese","Teochew soy-braised duck","","","","","","To try","",""],
+["143","PBK Noodles","Clayton","Indonesian","House-made noodles","354 Clayton Rd","","","","","To try","",""],
+["144","Pai Thai","Clayton","Thai","Beef-dripping fried rice","332 Clayton Rd","","","","","To try","",""],
+["145","Tabac Bakery","Springvale","Vietnamese","Tiger roll bánh mì","296 Springvale Rd","","A few doors from Bun Bun Bakery.","","","To try","",""],
+["146","Strange Servant","Dingley Village","Café","Brunch","109 Centre Dandenong Rd","","","","","To try","",""]
 ].map(([id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze])=>({id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze,note:"",value:"",trip:"",paid:"",photos:[]}))
 const menus={
  "5": [
