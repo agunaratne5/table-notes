@@ -164,7 +164,12 @@ const seed=[
 ["162","Kamarana","Yarraville","Café","Gado-gado sandwich","11 Murray St","","Broadsheet best new cafés and bakeries, 2026. Indonesian-inspired.","","","To try","",""],
 ["163","Regulars","CBD","Café","Dirty coffee or filter","38 Little La Trobe St","","Broadsheet best new cafés and bakeries, 2026.","","","To try","",""],
 ["164","Sabi Sounds","Hawthorn","Café","Batch brew","Glenferrie Rd","","Broadsheet best new cafés and bakeries, 2026. Café, bar and record store.","","","To try","",""],
-["165","Wembley Coffee & Food","Yarraville","Café","Rizogalo rice pudding","10 Wembley Ave","","Broadsheet best new cafés and bakeries, 2026. Greek-inspired. Try the takeaway spanakopita too.","","","To try","",""]
+["165","Wembley Coffee & Food","Yarraville","Café","Rizogalo rice pudding","10 Wembley Ave","","Broadsheet best new cafés and bakeries, 2026. Greek-inspired. Try the takeaway spanakopita too.","","","To try","",""],
+["166","Sushi On","Kew","Japanese","Sushi omakase","1135 Burke Rd","$149–250","","","","Tried","10",""],
+["167","Komeyui","Southbank","Japanese","Sushi omakase","181 Ferrars St","","","","","Tried","9.5",""],
+["168","Minamishima","Richmond","Japanese","Sushi omakase","4 Lord St","$325","","","","Tried","9",""],
+["169","Ishizuka","CBD","Japanese","Kaiseki","Basement, 139 Bourke St","$315","","","","Tried","9",""],
+["170","Kakizaki","South Yarra","Japanese","Sushi omakase","479 Malvern Rd","","","","","Tried","9",""]
 ].map(([id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze])=>({id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze,note:"",value:"",trip:"",paid:"",photos:[]}))
 const menus={
  "5": [

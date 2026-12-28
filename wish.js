@@ -169,10 +169,10 @@ function answer(w){
 }
 function wishChips(w){
  const c=[]
- if(w.zone)c.push([zoneIcons[w.zone],w.zone]);if(w.suburb)c.push(['round_pushpin','Near '+suburbName(w.suburb)]);if(w.near)c.push(['round_pushpin','Near you'])
+ if(w.zone)c.push(['',w.zone]);if(w.suburb)c.push(['','Near '+suburbName(w.suburb)]);if(w.near)c.push(['','Near you'])
  w.foods.forEach(f=>c.push([f[2],f[1][0].toUpperCase()+f[1].slice(1)]));w.not.forEach(f=>c.push([f[2],'Not '+f[1]]))
- if(w.min&&w.max)c.push(['dollar_banknote',`$${w.min}–${w.max}`]);else if(w.max)c.push(['dollar_banknote',`Under $${w.max}`]);else if(w.min)c.push(['money_with_wings',`$${w.min} and up`])
- if(w.group)c.push(['party_popper',w.people?`Group of ${w.people}`:'Good for a group']);if(w.date)c.push(['wine_glass','Date']);if(w.quick)c.push(['takeout_box','Quick']);if(w.state)c.push(['fork_and_knife_with_plate',w.state==='Tried'?'Tried before':'Not tried yet']);if(w.best)c.push(['star','Best rated'])
+ if(w.min&&w.max)c.push(['',`$${w.min}–${w.max}`]);else if(w.max)c.push(['',`Under $${w.max}`]);else if(w.min)c.push(['',`$${w.min} and up`])
+ if(w.group)c.push(['',w.people?`Group of ${w.people}`:'Good for a group']);if(w.date)c.push(['wine_glass','Date']);if(w.quick)c.push(['takeout_box','Quick']);if(w.state)c.push(['fork_and_knife_with_plate',w.state==='Tried'?'Tried before':'Not tried yet']);if(w.best)c.push(['','Best rated'])
  return c
 }
 const CANT=/\b(vegan|vegetarian|veggie|halal|kosher|gluten|coeliac|celiac|allerg\w*|dairy|nut free|open now|open late|open today|bookings?|parking|kid friendly|wheelchair|outdoor)\b/

@@ -19,15 +19,15 @@ function entry(r){
  ${image(r)?photo(r):''}<div class="venue"><h2>${esc(shortName(r))}</h2><i>${esc(r.sub)}</i></div>
  ${captionFor(r)?`<p class="quote">${esc(captionFor(r))}</p>`:''}
  <dl>${pair('Order',r.dish)}${r.paid?pair('Paid','$'+r.paid):pair('Price',r.expected?'$'+r.expected:r.price)}${pair(score(r)?'My score':r.food?'Food':'Value',(mine(r)||r.value)?(mine(r)||r.value)+'/10':'')}${pair('Verdict',r.trip)}</dl>
- <button class="primary make" onclick="postcard('${id}')">Make a postcard</button>
- <div class="between"><button onclick="edit('${id}')">Edit review</button><a class="secondary" target="_blank" rel="noopener" href="${url}">Open in Maps</a></div>${tab!=='Map'&&locate(r)?`<button onclick="showOnMap('${id}')">Show on map</button>`:''}
+ ${mineToEdit()?`<button class="primary make" onclick="postcard('${id}')">Make a postcard</button>`:''}
+ <div class="between">${mineToEdit()?`<button onclick="edit('${id}')">Edit review</button>`:''}<a class="secondary" target="_blank" rel="noopener" href="${url}">Open in Maps</a></div>${tab!=='Map'&&locate(r)?`<button onclick="showOnMap('${id}')">Show on map</button>`:''}
  <p class="meta">${esc([r.name,r.address,r.type].filter(Boolean).join(' · '))}</p>
  ${r.photos.length>1?`<div class="gallery">${r.photos.slice(1).map(p=>`<img alt="Visit photo" src="${esc(p)}">`).join('')}</div>`:''}
  ${score(r)?`<p>Food ${esc(r.food)} · Value ${esc(r.value)}</p>`:''}
  ${r.skip?`<h3>Skip</h3><p>${esc(r.skip)}</p>`:''}${r.occasion?`<h3>Best for</h3><p>${esc(r.occasion)}</p>`:''}
- ${r.note?`<h3>Private notes</h3><p style="white-space:pre-line">${esc(r.note)}</p>`:''}
+ ${r.note&&mineToEdit()?`<h3>Private notes</h3><p style="white-space:pre-line">${esc(r.note)}</p>`:''}
  ${r.tip&&id!=='0'?`<p>${esc(r.tip)}</p>`:''}${reviewPanel(r)}
- <button onclick="move('${id}','Archive')">Archive place</button></article>`,heart(r))
+ ${mineToEdit()?`<button onclick="move('${id}','Archive')">Archive place</button>`:''}</article>`,mineToEdit()?heart(r):'')
  modal.className='paper entry'
 }
 async function postcard(id){

@@ -6,7 +6,7 @@ const names=['Where','What','How much']
 const typeIcons={Bakery:'croissant','Café':'hot_beverage',Dessert:'shortcake',Burgers:'hamburger',Sandwiches:'sandwich',Japanese:'sushi',Korean:'pot_of_food',Chinese:'dumpling',Cantonese:'takeout_box',Uyghur:'meat_on_bone',
  Vietnamese:'steaming_bowl',Malaysian:'curry_rice',Thai:'hot_pepper',Indonesian:'cooked_rice',Filipino:'poultry_leg',Cambodian:'coconut','Sri Lankan':'curry_rice',
  Italian:'spaghetti',Pizza:'pizza',Greek:'stuffed_flatbread',Mediterranean:'green_salad',Turkish:'stuffed_flatbread',Lebanese:'falafel',
- Pub:'clinking_beer_mugs',Steakhouse:'cut_of_meat',Argentinian:'cut_of_meat',Seafood:'shrimp','Wine bar':'wine_glass',French:'baguette_bread',Mexican:'taco',Market:'shopping_bags','Asian fusion':'oden','Modern Australian':'fork_and_knife_with_plate'}
+ Pub:'clinking_beer_mugs',Steakhouse:'cut_of_meat',Argentinian:'cut_of_meat',Seafood:'shrimp','Wine bar':'wine_glass',French:'baguette_bread',Mexican:'taco',Market:'bagel','Asian fusion':'oden','Modern Australian':'fork_and_knife_with_plate'}
 const typeIcon=type=>typeIcons[type]||'fork_and_knife_with_plate'
 // A place's own icon follows what you'd order there: the dish first, then the name, then the style of place. First match wins.
 const dishIcons=[
@@ -29,15 +29,15 @@ const dishIcons=[
 ]
 const iconByDish=text=>{const t=canon(text||'');return t&&dishIcons.find(([k])=>k.test(t))?.[1]}
 // Places whose dish line doesn't say it.
-const iconFixes={46:'shopping_bags',125:'poultry_leg'}
+const iconFixes={46:'bagel',125:'poultry_leg'}
 const placeIcon=r=>(indexById.get(r.id)?.dish===r.dish&&iconFixes[r.id])||iconByDish(r.dish)||iconByDish(shortName(r))||typeIcon(r.type)
-const pic=(name,cls='')=>`<img class="ico ${cls}" src="food/${name}.webp" alt="" width="72" height="72" draggable="false">`
+const pic=(name,cls='')=>glyphs[name]?`<svg class="ico ${cls}" viewBox="0 0 32 32" aria-hidden="true"><use href="#g-${name}"/></svg>`:''
 const foodBadge=r=>`<span class="glyph badge">${pic(placeIcon(r))}</span>`
 
 // ---- Where
 const NEAR='Near me',radii=[2,5,10,20]
 const locations=['CBD','Inner south','North','East','South east','West','Daylesford','Unplaced']
-const zoneIcons={CBD:'cityscape','Inner south':'tram',North:'artist_palette',East:'deciduous_tree','South east':'beach_with_umbrella',West:'ship',Daylesford:'mountain',Unplaced:'world_map',[NEAR]:'round_pushpin'}
+const zoneIcons={}
 const zoneName=z=>z==='Unplaced'?'No suburb yet':z
 function km(r){
  const p=me&&locate(r);if(!p)return Infinity
@@ -62,10 +62,9 @@ const craveIcon=c=>cravings.find(x=>x[0]===c)?.[1]||'fork_and_knife_with_plate'
 
 // ---- How much, per person. A listed or paid price wins. Otherwise it's an estimate from the style of place, always shown with a ~.
 const bands=['Under $20','$20–40','$40–80','$80+']
-const bandIcons=['coin','dollar_banknote','money_with_wings','gem_stone']
 const bandNotes=['Quick and cheap','Casual sit-down','Proper dinner','Special occasion']
 const cheap=['Bakery','Café','Dessert','Sandwiches','Burgers','Vietnamese','Market'],dear=['French','Wine bar','Argentinian','Steakhouse','Mediterranean','Asian fusion','Modern Australian']
-const guesses={61:3,64:3,133:3,48:2,76:2,82:2,116:2,125:2,19:2,132:2,20:0,40:0,56:0,97:0,101:0,129:0,136:0,143:0,150:0}
+const guesses={167:3,170:3,61:3,64:3,133:3,48:2,76:2,82:2,116:2,125:2,19:2,132:2,20:0,40:0,56:0,97:0,101:0,129:0,136:0,143:0,150:0}
 function knownBand(r){
  const m=String(r.paid||r.expected||r.price||'').match(/\d+(\.\d+)?/);if(!m)return -1
  if(r.price==='Under $20'&&!r.paid&&!r.expected)return 0
@@ -84,13 +83,13 @@ function matches(r,depth=3){
 const live=()=>rows.filter(r=>r.state!=='Archive')
 const candidates=()=>live().filter(r=>matches(r,stage))
 const chosen=()=>[region===NEAR?`Within ${radius} km`:region?zoneName(region):'Anywhere',kind!=='All food'?kind:crave||'Any food',budget||'Any price']
-const chosenIcons=()=>[zoneIcons[region]||'compass',kind!=='All food'?typeIcon(kind):craveIcon(crave),bandIcons[bands.indexOf(budget)]||'coin']
+const chosenIcons=()=>['',kind!=='All food'?typeIcon(kind):craveIcon(crave),'']
 function options(){
  const list=candidates(),tally=(key,v)=>list.filter(r=>key(r)===v).length
  const common=(items,key,n)=>{const c={};items.forEach(r=>c[key(r)]=(c[key(r)]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,n).join(', ')}
  if(stage===0)return locations.map(z=>({val:z,label:zoneName(z),n:tally(zone,z),icon:zoneIcons[z],note:z==='CBD'?'City and Docklands':z==='Unplaced'?'Not on the map':z==='Daylesford'?'Regional Victoria':common(list.filter(r=>zone(r)===z),r=>r.sub.split(' / ')[0],2)})).filter(o=>o.n)
  if(stage===1)return cravings.map(([c,i,t])=>({val:c,label:c,n:tally(craving,c),icon:i,note:t.length>2||!t.length?common(list.filter(r=>craving(r)===c),r=>r.type,3)||(t.length?t.slice(0,3).join(', '):'Pubs, bars, seafood'):''})).sort((a,b)=>!a.n-!b.n)
- return bands.map((b,i)=>({val:b,label:b,n:tally(priceBand,b),icon:bandIcons[i],note:bandNotes[i]}))
+ return bands.map((b,i)=>({val:b,label:b,n:tally(priceBand,b),icon:'',price:i+1,note:bandNotes[i]}))
 }
 function reset(){wish=null;region=crave=budget=query='';kind='All food';filter='All';sort='Default'}
 function clearAll(toList=false){
@@ -123,7 +122,8 @@ function burst(el,icon,n=9,reach=90){
  if(calm()||!el?.animate)return
  const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,home=modal.open?modal:document.body
  for(let i=0;i<n;i++){
-  const p=document.createElement('img');p.src=`food/${Array.isArray(icon)?icon[i%icon.length]:icon}.webp`;p.className='bit';p.alt='';p.style.left=x+'px';p.style.top=y+'px';home.append(p)
+  if(!glyphs[icon])return
+  const p=document.createElementNS('http://www.w3.org/2000/svg','svg');p.setAttribute('class','bit');p.setAttribute('viewBox','0 0 32 32');p.innerHTML=`<use href="#g-${icon}"/>`;p.style.left=x+'px';p.style.top=y+'px';home.append(p)
   const a=Math.PI*2*i/n+Math.random()*.5,d=reach*(.6+Math.random()*.6),dx=Math.cos(a)*d,dy=Math.sin(a)*d,turn=(Math.random()-.5)*300
   p.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy-26}px)) rotate(${turn*.6}deg) scale(1)`,opacity:1,offset:.45},{transform:`translate(calc(-50% + ${dx*1.15}px),calc(-50% + ${dy+70}px)) rotate(${turn}deg) scale(.6)`,opacity:0}],{duration:700+Math.random()*250,easing:'cubic-bezier(.2,.7,.4,1)'}).finished.finally(()=>p.remove())
  }
@@ -133,7 +133,7 @@ function choose(el,s,i){
  if(busy)return
  const o=options()[i];if(!o?.n)return
  buzz(10);if(calm()){step(s,i);return}
- busy=true;el.classList.add('hit');burst(el.querySelector('.ico'),o.icon)
+ busy=true;el.classList.add('hit');burst(el.querySelector('.ico')||el,o.icon)
  setTimeout(()=>{if(!busy)return;busy=false;if(tab==='Guide'&&stage===s)step(s,i)},380)
 }
 function countUp(el,to,word){
@@ -141,22 +141,24 @@ function countUp(el,to,word){
  const say=n=>el.textContent=n+' '+(n===1?word:word+'s');if(calm()){say(to);return}
  const t0=performance.now(),run=t=>{if(!el.isConnected)return;const k=Math.min(1,(t-t0)/500);say(Math.round(to*(1-(1-k)**3)));if(k<1)requestAnimationFrame(run)};say(0);requestAnimationFrame(run)
 }
-document.addEventListener('click',e=>{const h=e.target.closest?.('.heart');if(h&&h.getAttribute('aria-pressed')!=='true'){burst(h,'star',8,60);buzz(10)}},true)
+document.addEventListener('click',e=>{const h=e.target.closest?.('.heart');if(h&&h.getAttribute('aria-pressed')!=='true'){buzz(10)}},true)
 
-// Things below the fold wait, then slide up and pop as they scroll into view. What's already on screen just shows.
-let watcher
+// The list rolls up over the bottom edge like a belt coming round its roller. It follows your finger both ways and never hides anything.
+let rolling=[],rollQueued=false
 function reveal(){
- watcher?.disconnect();if(calm()||!window.IntersectionObserver)return
- watcher=new IntersectionObserver(list=>{
-  let n=0
-  for(const e of list)if(e.isIntersecting){
-   const el=e.target;watcher.unobserve(el);el.style.setProperty('--d',Math.min(n++,8)*45+'ms');el.classList.replace('wait','come')
-   el.addEventListener('animationend',v=>{if(v.target===el)el.classList.remove('come')})
-  }
- },{rootMargin:'0px 0px -5% 0px'})
- const els=[...document.querySelectorAll('#list .row,.journal .row,.journal h2,.feature,.sectionhead')],low=els.map(el=>el.getBoundingClientRect().top>innerHeight)
- els.forEach((el,i)=>{if(low[i]){el.classList.add('wait');watcher.observe(el)}})
+ for(const r of rolling)r.el.style.transform=''
+ rolling=calm()?[]:[...document.querySelectorAll('#list .row,.journal .row')].map(el=>({el,top:el.getBoundingClientRect().top+scrollY,flat:true}));roll()
 }
+function roll(){
+ rollQueued=false;const h=innerHeight,edge=h*.70,room=h*.34
+ for(const r of rolling){
+  const y=r.top-scrollY,k=Math.min(1,(y-edge)/room)
+  if(k<=0||y>h+160){if(!r.flat){r.el.style.transform='';r.flat=true}continue}
+  r.flat=false;r.el.style.transform=`perspective(620px) translateY(${(k*k*-10).toFixed(1)}px) rotateX(${(-k*k*62).toFixed(1)}deg)`
+ }
+}
+addEventListener('scroll',()=>{if(!rollQueued&&rolling.length){rollQueued=true;requestAnimationFrame(roll)}},{passive:true})
+addEventListener('resize',()=>reveal())
 let turning=false
 addEventListener('scroll',()=>{
  if(turning||calm())return
@@ -192,7 +194,7 @@ function setRadius(k){radius=k;render()}
 // ---- Screens
 function choices(){
  if(tab!=='Guide'||stage!==3)return ''
- const go=`<div class="go"><button class="primary" onclick="pick()">${pic('game_die')}Pick for me</button><button class="secondary" onclick="resultsMap()">${icon('Map')}See on map</button></div>`
+ const go=`<div class="go"><button class="primary" onclick="pick()">Pick for me</button><button class="secondary" onclick="resultsMap()">${icon('Map')}See on map</button></div>`
  if(wish)return wishResult()+(wish.order.size>1?go:'')
  const icons=chosenIcons(),types=crave?[...new Set(live().filter(r=>craving(r)===crave&&matches({...r,type:kind==='All food'?r.type:kind},1)&&(!budget||priceBand(r)===budget)).map(r=>r.type))].sort():[]
  return `<div class="chosen">${chosen().map((v,i)=>`<button onclick="revise(${i})" aria-label="Change ${names[i].toLowerCase()}: ${esc(v)}">${pic(icons[i])}${esc(v)}${icon('down')}</button>`).join('')}</div>
@@ -219,11 +221,11 @@ function explore(){
  return `${stage===0?wishBox()+'<p class="orpick meta">Or pick it in three taps</p>':''}<section class="explore phase${stage}"><div class="picker">
  <div class="steps">${names.map((n,i)=>i<stage?`<button onclick="revise(${i})" aria-label="Change ${n.toLowerCase()}: ${esc(chosen()[i])}">${pic(icons[i])}<span>${esc(region===NEAR&&!i?NEAR:chosen()[i])}</span></button>`:`<span class="${i===stage?'now':''}" ${i===stage?'aria-current="step"':''}>${n}</span>`).join('')}<button class="direct" aria-label="Search all places" onclick="clearAll();shortcut()">${icon('search')}</button></div>
  <div class="ask"><h2 class="big">${heading}</h2>${stage===2?'<p class="meta">Most are estimates from the style of place, marked with ~.</p>':''}</div>
- ${stage===0?`<div class="near">${Store.hosted?'':`<button class="nearbtn" onclick="nearMe(this)"><span class="radar">${pic('round_pushpin')}</span><span><b>Use my location</b><small>Closest places first</small></span></button>`}
+ ${stage===0?`<div class="near">${Store.hosted?'':`<button class="nearbtn" onclick="nearMe(this)"><span class="radar">${icon('pin')}</span><span><b>Use my location</b></span></button>`}
  <label class="from">${icon('search')}<input list="subs" autocomplete="off" enterkeyhint="go" aria-label="Start from a suburb" placeholder="${Store.hosted?'Start from a suburb':'Suburb'}" oninput="if(event.inputType!=='insertText'&&event.inputType!=='deleteContentBackward')fromSuburb(this)" onchange="fromSuburb(this,true)"></label><datalist id="subs">${Object.keys(suburbs).sort().map(s=>`<option value="${esc(suburbName(s))}">`).join('')}</datalist></div>`:''}
- <div class="tiles">${opts.map((o,i)=>`<button class="tile" style="--i:${i}" ${o.n?'':'disabled'} onclick="choose(this,${stage},${i})">${pic(o.icon)}<span class="n">${o.n}</span><b>${esc(o.label)}</b>${o.note?`<small>${esc(o.note)}</small>`:''}</button>`).join('')}</div>
+ <div class="tiles">${opts.map((o,i)=>`<button class="tile" style="--i:${i}" ${o.n?'':'disabled'} onclick="choose(this,${stage},${i})">${stage===0?areaPic(o.val):stage===2?`<span class="dollars">${'$'.repeat(o.price)}</span>`:pic(o.icon)}<span class="what"><b>${esc(o.label)}</b>${o.note?`<small>${esc(o.note)}</small>`:''}</span><span class="n">${o.n}</span></button>`).join('')}</div>
  <div class="pickerfoot"><button onclick="step(${stage},-1)">${['Anywhere','Any food','Any price'][stage]}</button><button class="primary" onclick="step(2,-1)">See ${list.length===1?'1 place':'all '+list.length}${icon('next')}</button></div></div>
- ${stage===0?featured():preview()}</section>`
+ ${stage===0?featured():preview()}</section>${stage===0?trainSection():''}`
 }
 function resultsMap(){history.pushState(null,'','#map');fitNext=true;picked='';render()}
 
@@ -239,5 +241,5 @@ function pick(){
  <div class="landed" aria-live="polite"><p class="meta">${esc([r.type,r.sub,priceText(r),away(r)].filter(Boolean).join(' · '))}</p><h2>${esc(r.name)}</h2><p>${esc(r.dish||'Explore the menu')}</p><div class="actions"><button class="primary" onclick="details('${r.id}')">View place</button>${all.length>1?'<button class="secondary" onclick="pick()">Spin again</button>':''}<a class="secondary" href="${esc(mapsLink(r))}" target="_blank" rel="noopener">Directions</a></div></div></div>`)
  if(still)return
  const box=$('.draw'),s=box.querySelector('.strip'),spin=s.animate([{transform:'translateY(0)'},{transform:`translateY(-${(strip.length-1)*100/strip.length}%)`}],{duration:1500,easing:'cubic-bezier(.15,.75,.2,1)',fill:'forwards'})
- spin.finished.then(()=>{if(!box.isConnected)return;box.classList.add('done');buzz([12,40,18]);burst(box.querySelector('.reel'),[placeIcon(r),'party_popper','star'],14,140)},()=>{})
+ spin.finished.then(()=>{if(!box.isConnected)return;box.classList.add('done');buzz([12,40,18]);burst(box.querySelector('.reel'),placeIcon(r),14,140)},()=>{})
 }
