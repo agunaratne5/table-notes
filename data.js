@@ -169,7 +169,8 @@ const seed=[
 ["167","Komeyui","Southbank","Japanese","Sushi omakase","181 Ferrars St","","","","","Tried","9.5",""],
 ["168","Minamishima","Richmond","Japanese","Sushi omakase","4 Lord St","$325","","","","Tried","9",""],
 ["169","Ishizuka","CBD","Japanese","Kaiseki","Basement, 139 Bourke St","$315","","","","Tried","9",""],
-["170","Kakizaki","South Yarra","Japanese","Sushi omakase","479 Malvern Rd","","","","","Tried","9",""]
+["170","Kakizaki","South Yarra","Japanese","Sushi omakase","479 Malvern Rd","","","","","Tried","9",""],
+["171","Macgregor’s Original","Abbotsford","Burgers","Cheese smash burger","212 Nicholson St","","Also in Yarraville, at 3 Ballarat St.","","","Tried","10",""]
 ].map(([id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze])=>({id,name,sub,type,dish,address,price,tip,ref,refValue,state,food,graze,note:"",value:"",trip:"",paid:"",photos:[]}))
 const menus={
  "5": [

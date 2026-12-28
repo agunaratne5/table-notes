@@ -1,5 +1,5 @@
 // The 3D kitchen: every dish on the site is modelled here from maths, apart from the tuna, whose marbling is unwrapped from Ashen's own photo.
-// Used by the opening (intro.js) and the sushi train (train.js).
+// Used by the opening (intro.js) and the belt (belt.js).
 function Kitchen(gl,tuna){
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
  const prog=(v,f)=>{const p=gl.createProgram();for(const [k,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(k);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);gl.attachShader(p,o)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'shader');const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return {p,u}}
@@ -158,7 +158,7 @@ function Kitchen(gl,tuna){
    for(let i=0;i<22;i++){const a=rnd()*6.3,q=.45*Math.sqrt(rnd()),x=.05+q*Math.cos(a),z=-.18+q*Math.sin(a);sheet((u,v)=>{const g=v*TAU,w=u*TAU,r=.058+.016*Math.cos(w);return [x+r*Math.cos(g),.86+rnd()*0+.02*Math.sin(w)+(i%3)*.018,z+r*Math.sin(g)]},6,14,true,i%2?[.36,.66,.22]:[.66,.84,.45],1.6,0,.4)}
   },
   slat({sheet}){ // one link of the belt: a flat plate with a soft edge
-   sheet((u,v)=>{const a=v*TAU,k=side(.2)(u);return [2.18*pw(Math.cos(a),.12)*k,-.05+.05*pw(Math.sin((u-.5)*Math.PI),.4),.225*pw(Math.sin(a),.22)*k]},10,40,true,p=>p[1]>-.012?[.075,.075,.74,.25]:[.33,.35,.92,.1],0,0,.25)
+   sheet((u,v)=>{const a=v*TAU,k=side(.2)(u);return [2.18*pw(Math.cos(a),.12)*k,-.05+.05*pw(Math.sin((u-.5)*Math.PI),.4),.71*pw(Math.sin(a),.14)*k]},10,40,true,p=>p[1]>-.012?[.075,.075,.74,.25]:[.33,.35,.92,.1],0,0,.25)
   }
  }
  function turnAt(blob,o,r,c,l){blob(o,r,p=>Math.hypot(p[0]-o[0],p[2]-o[2])>r[0]*.9?[.72,.10,.07]:c,l,.12,.7,[1,0,0],[0,1,0],14,22)}
@@ -171,6 +171,7 @@ function Kitchen(gl,tuna){
  return {
   // The page behind shows through; w and h are in real pixels.
   begin(c,w,h){cam={...c,L:norm(c.L)};gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST)},
+  aim(c){cam={...cam,...c}},
   warm:k=>recipes[k]&&get(k),
   floor(T,S,O){gl.disable(gl.DEPTH_TEST);gl.useProgram(shade.p);gl.bindVertexArray(plain);gl.uniform2fv(shade.u.F,cam.F);gl.uniform3fv(shade.u.T,T);gl.uniform2fv(shade.u.S,S);gl.uniform1f(shade.u.O,O);gl.drawArrays(gl.TRIANGLES,0,6);gl.enable(gl.DEPTH_TEST)},
   cast(o,rx,rz,a){start(cast,plain,o);gl.uniform2f(cast.u.Z,rx,rz);gl.uniform1f(cast.u.A,a);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true)},

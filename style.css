@@ -119,7 +119,8 @@ header{padding-bottom:24px;margin-bottom:34px;border-bottom:1px solid var(--line
 .area .here{fill:var(--accent)}
 .dollars{flex:none;width:56px;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;color:var(--accent)}
 .tile:hover{text-decoration:none}
-@media(hover:hover){.tile:not(:disabled):hover{padding-left:10px}}
+.tile .what{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.tile:not(:disabled):hover .what{transform:translateX(8px)}}
 .tile:active{transform:none}
 .tile:disabled{opacity:.38}
 .tile.hit{padding-left:16px;padding-right:16px;color:#fff}
@@ -222,20 +223,32 @@ header{padding-bottom:24px;margin-bottom:34px;border-bottom:1px solid var(--line
 .toppick .why{display:block;margin-bottom:6px;font-size:1rem;line-height:1.35}
 .gchip .cut{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* Scrolling */
-#list .row,.journal .row{transform-origin:50% 0;backface-visibility:hidden}
-.train{height:calc(var(--n)*78vh + 60vh);margin:0 -20px 40px}
-.stage{position:sticky;top:0;height:calc(100svh - var(--dock,0px));overflow:hidden}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.names button{position:absolute;inset:clamp(18px,4vh,48px) 20px auto;display:block;min-height:0;padding:0;text-align:left;color:var(--ink);font-weight:400}
-.names button:hover{text-decoration:none}
-.names b{display:block;max-width:9ch;font-size:clamp(3.4rem,17vw,9rem);font-weight:700;letter-spacing:-.075em;line-height:.88;color:var(--accent);text-wrap:balance}
-.names span{display:block;margin-top:14px;font-size:1.0625rem;line-height:1.35;letter-spacing:-.02em}
-.names em{display:block;margin-top:4px;font-style:normal;font-size:2rem;font-weight:500;letter-spacing:-.05em}
+/* The belt */
+main{position:relative;isolation:isolate}
+.belt{position:absolute;z-index:0;top:0;left:0;width:100%;pointer-events:none}
+.belted .wrap>header,.belted .wish,.belted .eg,.belted .orpick,.belted .explore,.belted #places,.belted .foot{position:relative;z-index:1}
+.belted .badge .ico,.belted .tile .ico{color:#fff}
+.belted .area{fill:#ffffff3d}
+.belted .area .here{fill:#fff}
+.belted .tile>:first-child,.belted .row>:first-child{transition:opacity .15s}
+.belted .plated.plated .ico{color:#1010bb}
+.belted .under{opacity:0}
+.belted .pickerfoot,.belted .phase0~#places .sectionhead,.belted .explore~#places .sectionhead{padding-left:64px}
+.belted .seeall{margin-left:64px}
+.seeall{margin-top:16px}
+.seeall svg{width:18px;height:18px}
+/* Big moments. The words sit under the belt's canvas, so the food passes in front of them. */
+.band{padding:0 0 455px 64px}
+.band.last{padding-bottom:360px}
+.band button{display:block;min-height:0;padding:24px 0 0;text-align:left;color:var(--ink);font-weight:400}
+.band button:hover{text-decoration:none}
+.band button:active{transform:none}
+.band b{display:block;max-width:10ch;font-size:clamp(2.6rem,12.4vw,6.5rem);font-weight:700;letter-spacing:-.075em;line-height:.9;color:var(--accent);text-wrap:balance}
+.band span{display:block;margin-top:14px;font-size:1.0625rem;line-height:1.35;letter-spacing:-.02em}
+.band em{display:block;margin-top:4px;font-style:normal;font-size:2rem;font-weight:500;letter-spacing:-.05em}
 .lock{max-width:340px;margin:20px 0 36px}
 .lock .primary{margin-top:12px}
 .lock .error{margin-top:10px}
-.feature .cut img{will-change:transform}
 
 /* Opening animation */
 #intro{position:fixed;inset:0;z-index:50;overflow:hidden;background:var(--bg);cursor:pointer;animation:gone 0s 12s forwards}
@@ -447,7 +460,7 @@ dialog[open]{animation:arrive .32s cubic-bezier(.32,.72,0,1)}
   .add{width:44px;border-radius:50%;padding:0}
   .add span{display:none}
   .explore{display:flex;flex-direction:column;align-items:stretch;gap:24px;margin-bottom:40px}
-  .matches{display:none}
+  .matches,.explore .feature{display:none}
   .ask{margin:10px 0 16px}
   .hero .pic img{aspect-ratio:1.65}
   .chosen button{padding:6px 10px 6px 8px;gap:4px;font-size:.875rem}

@@ -32,7 +32,7 @@ const iconByDish=text=>{const t=canon(text||'');return t&&dishIcons.find(([k])=>
 const iconFixes={46:'bagel',125:'poultry_leg'}
 const placeIcon=r=>(indexById.get(r.id)?.dish===r.dish&&iconFixes[r.id])||iconByDish(r.dish)||iconByDish(shortName(r))||typeIcon(r.type)
 const pic=(name,cls='')=>glyphs[name]?`<svg class="ico ${cls}" viewBox="0 0 32 32" aria-hidden="true"><use href="#g-${name}"/></svg>`:''
-const foodBadge=r=>`<span class="glyph badge">${pic(placeIcon(r))}</span>`
+const foodBadge=r=>`<span class="glyph badge" data-k="${placeIcon(r)}">${pic(placeIcon(r))}</span>`
 
 // ---- Where
 const NEAR='Near me',radii=[2,5,10,20]
@@ -143,27 +143,6 @@ function countUp(el,to,word){
 }
 document.addEventListener('click',e=>{const h=e.target.closest?.('.heart');if(h&&h.getAttribute('aria-pressed')!=='true'){buzz(10)}},true)
 
-// The list rolls up over the bottom edge like a belt coming round its roller. It follows your finger both ways and never hides anything.
-let rolling=[],rollQueued=false
-function reveal(){
- for(const r of rolling)r.el.style.transform=''
- rolling=calm()?[]:[...document.querySelectorAll('#list .row,.journal .row')].map(el=>({el,top:el.getBoundingClientRect().top+scrollY,flat:true}));roll()
-}
-function roll(){
- rollQueued=false;const h=innerHeight,edge=h*.70,room=h*.34
- for(const r of rolling){
-  const y=r.top-scrollY,k=Math.min(1,(y-edge)/room)
-  if(k<=0||y>h+160){if(!r.flat){r.el.style.transform='';r.flat=true}continue}
-  r.flat=false;r.el.style.transform=`perspective(620px) translateY(${(k*k*-10).toFixed(1)}px) rotateX(${(-k*k*62).toFixed(1)}deg)`
- }
-}
-addEventListener('scroll',()=>{if(!rollQueued&&rolling.length){rollQueued=true;requestAnimationFrame(roll)}},{passive:true})
-addEventListener('resize',()=>reveal())
-let turning=false
-addEventListener('scroll',()=>{
- if(turning||calm())return
- turning=true;requestAnimationFrame(()=>{turning=false;const el=$('.feature .cut img');if(!el)return;const b=el.parentElement.getBoundingClientRect(),k=Math.max(-1,Math.min(1,(b.top+b.height/2-innerHeight/2)/innerHeight));el.style.transform=`rotate(${(k*-22).toFixed(2)}deg) scale(${(1-Math.abs(k)*.14).toFixed(3)})`})
-},{passive:true})
 
 // ---- Near me. The position stays in this tab: it is never saved or sent anywhere.
 const suburbName=k=>k.replace(/(^|[\s-])[a-z]/g,c=>c.toUpperCase()).replace('Cbd','CBD')
@@ -223,9 +202,9 @@ function explore(){
  <div class="ask"><h2 class="big">${heading}</h2>${stage===2?'<p class="meta">Most are estimates from the style of place, marked with ~.</p>':''}</div>
  ${stage===0?`<div class="near">${Store.hosted?'':`<button class="nearbtn" onclick="nearMe(this)"><span class="radar">${icon('pin')}</span><span><b>Use my location</b></span></button>`}
  <label class="from">${icon('search')}<input list="subs" autocomplete="off" enterkeyhint="go" aria-label="Start from a suburb" placeholder="${Store.hosted?'Start from a suburb':'Suburb'}" oninput="if(event.inputType!=='insertText'&&event.inputType!=='deleteContentBackward')fromSuburb(this)" onchange="fromSuburb(this,true)"></label><datalist id="subs">${Object.keys(suburbs).sort().map(s=>`<option value="${esc(suburbName(s))}">`).join('')}</datalist></div>`:''}
- <div class="tiles">${opts.map((o,i)=>`<button class="tile" style="--i:${i}" ${o.n?'':'disabled'} onclick="choose(this,${stage},${i})">${stage===0?areaPic(o.val):stage===2?`<span class="dollars">${'$'.repeat(o.price)}</span>`:pic(o.icon)}<span class="what"><b>${esc(o.label)}</b>${o.note?`<small>${esc(o.note)}</small>`:''}</span><span class="n">${o.n}</span></button>`).join('')}</div>
+ <div class="tiles">${opts.map((o,i)=>`<button class="tile" style="--i:${i}" ${o.n?'':'disabled'} onclick="choose(this,${stage},${i})">${stage===0?areaPic(o.val):stage===2?`<span class="dollars">${'$'.repeat(o.price)}</span>`:`<span class="glyph badge" data-k="${o.icon}">${pic(o.icon)}</span>`}<span class="what"><b>${esc(o.label)}</b>${o.note?`<small>${esc(o.note)}</small>`:''}</span><span class="n">${o.n}</span></button>`).join('')}</div>
  <div class="pickerfoot"><button onclick="step(${stage},-1)">${['Anywhere','Any food','Any price'][stage]}</button><button class="primary" onclick="step(2,-1)">See ${list.length===1?'1 place':'all '+list.length}${icon('next')}</button></div></div>
- ${stage===0?featured():preview()}</section>${stage===0?trainSection():''}`
+ ${stage===0?featured():preview()}</section>${stage===0?Belt.band(0):''}`
 }
 function resultsMap(){history.pushState(null,'','#map');fitNext=true;picked='';render()}
 
