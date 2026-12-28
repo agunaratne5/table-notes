@@ -233,12 +233,17 @@ main{position:relative;isolation:isolate}
 .belted .tile>:first-child,.belted .row>:first-child{transition:opacity .15s}
 .belted .plated.plated .ico{color:#1010bb}
 .belted .under{opacity:0}
-.belted .pickerfoot,.belted .phase0~#places .sectionhead,.belted .explore~#places .sectionhead{padding-left:64px}
-.belted .seeall{margin-left:64px}
+/* Row lines stop short of the belt */
+.belted .row{gap:18px}
+.belted .tile{gap:20px}
+.belted .row,.belted .tile{border-bottom-color:transparent}
+.belted .row:not(:last-child),.belted .tile{background:linear-gradient(var(--line),var(--line)) 100% 100%/calc(100% - 66px) 1px no-repeat border-box}
+.belted .pickerfoot,.belted .phase0~#places .sectionhead,.belted .explore~#places .sectionhead{padding-left:66px}
+.belted .seeall{margin-left:66px}
 .seeall{margin-top:16px}
 .seeall svg{width:18px;height:18px}
 /* Big moments. The words sit under the belt's canvas, so the food passes in front of them. */
-.band{padding:0 0 455px 64px}
+.band{padding:0 0 455px 66px}
 .band.last{padding-bottom:360px}
 .band button{display:block;min-height:0;padding:24px 0 0;text-align:left;color:var(--ink);font-weight:400}
 .band button:hover{text-decoration:none}
@@ -471,6 +476,7 @@ dialog[open]{animation:arrive .32s cubic-bezier(.32,.72,0,1)}
   .tabs button{font-size:.875rem}
   .row{gap:10px}
   .row .summary{max-width:84px}
+  .belted .row>svg:last-child{display:none}
   .row .status{font-size:.8125rem}
   #sheet{margin:auto auto 0;border-radius:20px 20px 0 0;max-height:94dvh}
   .toolbar{padding:8px 20px}

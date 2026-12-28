@@ -106,7 +106,7 @@ function Kitchen(gl,tuna){
   }
   const turn=(r,y,K=56,...rest)=>sheet((u,v)=>{const a=v*Math.PI*2;return [r(u,a)*Math.cos(a),y(u,a),r(u,a)*Math.sin(a)]},rest[0],K,true,...rest.slice(1))
   const blob=(o,[a,b,c],colour,lift,rough,gloss,X=[1,0,0],Y=[0,1,0],A=7,B=10)=>{const Z=cross(X,Y);sheet((u,v)=>{const f=(u-.5)*Math.PI,q=v*Math.PI*2,x=a*Math.sin(f),y=b*Math.cos(f)*Math.cos(q),z=c*Math.cos(f)*Math.sin(q);return o.map((w,k)=>w+X[k]*x+Y[k]*y+Z[k]*z)},A,B,true,colour,lift,rough,gloss)}
-  const tube=(f,r,colour,lift,rough,gloss,A=22,B=6)=>sheet((u,v)=>{const p=f(u),t=norm(f(Math.min(1,u+.01)).map((x,k)=>x-f(Math.max(0,u-.01))[k])),n=norm(cross(t,[.01,1,.02])),b=cross(n,t),a=v*Math.PI*2;return p.map((x,k)=>x+r*(n[k]*Math.cos(a)+b[k]*Math.sin(a)))},A,B,true,colour,lift,rough,gloss)
+  const tube=(f,r,colour,lift,rough,gloss,A=22,B=6)=>sheet((u,v)=>{const p=f(u),t=norm(f(Math.min(1,u+.01)).map((x,k)=>x-f(Math.max(0,u-.01))[k])),n=norm(cross(t,[.01,1,.02])),b=cross(n,t),a=v*Math.PI*2;const q=typeof r==='function'?r(u):r;return p.map((x,k)=>x+q*(n[k]*Math.cos(a)+b[k]*Math.sin(a)))},A,B,true,colour,lift,rough,gloss)
   make({sheet,turn,blob,tube})
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);buf([0,3],P.flat());buf([1,3],N.flatMap(norm));buf([2,4],C);buf([3,2],E);return {vao,n:index(I)}
  }
@@ -159,10 +159,12 @@ function Kitchen(gl,tuna){
   },
   slat({sheet}){ // one link of the belt: a flat plate with a soft edge
    sheet((u,v)=>{const a=v*TAU,k=side(.2)(u);return [2.18*pw(Math.cos(a),.12)*k,-.05+.05*pw(Math.sin((u-.5)*Math.PI),.4),.71*pw(Math.sin(a),.14)*k]},10,40,true,p=>p[1]>-.012?[.075,.075,.74,.25]:[.33,.35,.92,.1],0,0,.25)
-  }
+  },
+  bed({sheet}){sheet((u,v)=>[(u*2-1)*2.02,-.1,(v*2-1)*1.05],1,1,false,[.035,.035,.42],0,0,0)}
  }
  function turnAt(blob,o,r,c,l){blob(o,r,p=>Math.hypot(p[0]-o[0],p[2]-o[2])>r[0]*.9?[.72,.10,.07]:c,l,.12,.7,[1,0,0],[0,1,0],14,22)}
  function blobFlat(blob,a,q,y,r,c,l,g){blob([q*Math.cos(a),y,q*Math.sin(a)],r,c,l,.05,g,[1,0,0],[0,1,0],8,12)}
+ Object.assign(recipes,moreRecipes({mix,wob,side,clamp,pw,norm,rnd}))
  const made={},get=k=>made[k]??=build(recipes[k])
  // ---- Drawing
  let cam
@@ -172,6 +174,7 @@ function Kitchen(gl,tuna){
   // The page behind shows through; w and h are in real pixels.
   begin(c,w,h){cam={...c,L:norm(c.L)};gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST)},
   aim(c){cam={...cam,...c}},
+  knows:k=>k==='sushi'||!!recipes[k],
   warm:k=>recipes[k]&&get(k),
   floor(T,S,O){gl.disable(gl.DEPTH_TEST);gl.useProgram(shade.p);gl.bindVertexArray(plain);gl.uniform2fv(shade.u.F,cam.F);gl.uniform3fv(shade.u.T,T);gl.uniform2fv(shade.u.S,S);gl.uniform1f(shade.u.O,O);gl.drawArrays(gl.TRIANGLES,0,6);gl.enable(gl.DEPTH_TEST)},
   cast(o,rx,rz,a){start(cast,plain,o);gl.uniform2f(cast.u.Z,rx,rz);gl.uniform1f(cast.u.A,a);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true)},
