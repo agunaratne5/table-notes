@@ -1,7 +1,7 @@
 // "What do you feel like?" Reads a sentence such as "team lunch under $30 in the CBD" and ranks the list against it.
 // Everything happens in the page: it matches words against the list, nothing is sent anywhere.
 let wish=null,wishText=''
-const EXAMPLES=['Pizza in the CBD','Team lunch under $30 a head in the city','Bánh mì in Springvale','Date night, not Italian','Something spicy near Box Hill','Best burger I haven’t tried']
+const EXAMPLES=['Pizza in the CBD','Dinner tonight under $40','Team lunch under $30 a head in the city','Bánh mì in Springvale','Date night, not Italian','Something spicy near Box Hill','Best burger I haven’t tried']
 
 // [words people use, label, icon, styles of place, words to look for in the dish or name]
 const FOODS=[
@@ -68,6 +68,8 @@ function nearlySame(a,b){ // one letter wrong, missing, extra or swapped
 function readWish(text){
  let t=' '+plainText(text)+' ';const w={foods:[],not:[],max:0,min:0,zone:'',suburb:'',near:false,group:false,date:false,quick:false,dinner:false,state:'',best:false,name:'',either:/\bor\b|,|\//.test(t),extra:[]}
  const take=(re,fn)=>{t=t.replace(re,(...a)=>{fn(...a);return ' | '})}
+ // When: before money, so that 7.30pm isn’t read as a price
+ w.when=readWhen(take,re=>re.test(t))
  // Money
  take(/(?:between )?\$?(\d+)\s*(?:-|to|and)\s*\$?(\d+)(?!\s*(?:people|ppl|pax|of us|k?m\b|min))/g,(_,a,b)=>{w.min=Math.min(a,b);w.max=Math.max(a,b)})
  take(/(?:party|group|team|table) of (\d+)|(?:for )?(\d+)\s*(?:people|ppl|pax|of us|mates|friends)/g,(_,a,b)=>{w.people=Number(a||b);if(w.people>=5)w.group=true})
@@ -81,7 +83,8 @@ function readWish(text){
  take(/\b(?:date(?: night)?|romantic|anniversary|girlfriend|boyfriend|partner|wife|husband)\b/g,()=>{w.date=true})
  take(/\b(?:team|work|colleagues|coworkers|group|crew|mates|friends|family|parents|birthday|office)\b/g,()=>{w.group=true})
  take(/\b(?:quick|grab|takeaway|take away|on the go|fast)\b/g,()=>{w.quick=true})
- take(/\b(?:dinner|tonight|supper|late night)\b/g,()=>{w.dinner=true})
+ if(w.when?.auto&&(w.when.at===undefined||w.when.tail)&&(w.date||w.group))Object.assign(w.when,{days:[0,1,2,3,4,5,6],any:true,day:'',at:undefined,now:false})
+ w.dinner=!!w.when&&(['dinner','early','late'].includes(w.when.meal)||w.when.at>=1050)
  take(/\b(?:havent tried|not tried|havent been|never been|never tried|somewhere new|something new|new|to try)\b/g,()=>{w.state='To try'})
  take(/\b(?:ive tried|already tried|been before|tried|favourites?|favorites?)\b/g,()=>{w.state='Tried'})
  take(/\b(?:best|top|highest rated|top rated|really good|amazing)\b/g,()=>{w.best=true})
@@ -100,7 +103,7 @@ function readWish(text){
  // A misspelt suburb after "in" or "near"
  if(!w.suburb&&!w.zone&&!w.near){const m=t.match(/\b(?:in|near|at|around|by)\s+(?:the\s+)?([a-z]+(?: [a-z]+)?)/);if(m)for(const c of [m[1],m[1].split(' ')[0]]){const k=c.length>4&&Object.keys(suburbs).find(s=>s!=='melbourne cbd'&&nearlySame(c,canon(s)));if(k){w.suburb=k;t=t.replace(c,' | ');break}}}
  // Anything left: a place by name, or a word from its notes
- const stop=new Set('i im me my we us our you the a an and or for of to in on at by with is it its be do does feel feeling like want wanna need craving crave some something somewhere anything any place places food foods eat eating meal lunch dinner good nice great yum yummy tasty decent please pls recommend recommendation suggest suggestion find show give where what whats should can could would go going get got day today tomorrow weekend that this has have no not without but really very kinda sort just around near area melbourne suburb restaurant restaurants spot spots person people budget price options option casual out up from after before maybe about then there here if so more less ok hey hungry bit am are will let lets'.split(' '))
+ const stop=new Set('i im me my we us our you the a an and or for of to in on at by with is it its be do does feel feeling like want wanna need craving crave some something somewhere anything any place places food foods eat eating meal lunch dinner breakfast serving serve hours time times still early good nice great yum yummy tasty decent please pls recommend recommendation suggest suggestion find show give where what whats should can could would go going get got day today tomorrow weekend that this has have no not without but really very kinda sort just around near area melbourne suburb restaurant restaurants spot spots person people budget price options option casual out up from after before maybe about then there here if so more less ok hey hungry bit am are will let lets'.split(' '))
  w.extra=[...new Set((t.match(/[a-z\u00c0-\uffff]{3,}/g)||[]).filter(x=>!stop.has(x)))]
  return w
 }
@@ -124,7 +127,7 @@ function judge(r,w,loose={}){
   why.push(r.dish&&w.foods.some(f=>f[4].test(plainText(r.dish)))?r.dish:r.type)
  }else if(r.dish)why.push(r.dish)
  if(w.extra.length){
-  const n=w.extra.filter(x=>text.includes(x)),named=w.extra.filter(x=>plainText(r.name).split(/[\s&.]+/).some(p=>p===x||(x.length>4&&nearlySame(x,p))))
+  const n=w.extra.filter(x=>text.includes(x)),named=w.extra.filter(x=>plainText(r.name).split(/[\s&.]+/).some(p=>p===x||(x.length>4&&!w.known?.has(x)&&nearlySame(x,p))))
   s+=n.length*14+named.length*40;if(!w.foods.length&&!w.place&&w.only&&!n.length&&!named.length)return null
  }
  if(loose.place&&w.at){const d=kmFrom(w.at,r);if(d===Infinity||d>(loose.within||200))return null;s-=Math.min(d,40)*1.2}
@@ -144,7 +147,13 @@ function judge(r,w,loose={}){
  if(w.group){if(!w.foods.length&&GRAB.includes(r.type))return null;if(/no seating|food truck/i.test(r.tip||''))s-=30;if(SHARE.includes(r.type)){s+=12;why.push('easy to share')}if(/good for groups|good to share/i.test(r.tip||''))s+=8}
  if(w.date){if(!w.foods.length&&(GRAB.includes(r.type)||r.type==='Burgers'))return null;if(ROMANCE.includes(r.type)){s+=16;why.push('good for a date')}if(!w.max&&lo>=40)s+=8}
  if(w.quick&&(GRAB.includes(r.type)||['Burgers','Vietnamese'].includes(r.type))){s+=14;why.push('quick')}
- if(w.dinner&&!w.foods.length&&GRAB.includes(r.type))return null
+ if(w.dinner&&!w.foods.length){const k=kindOf(r);if(k==='day'||(GRAB.includes(r.type)&&k!=='pub'))return null;if(k==='roll')s-=16}
+ if(w.when){
+  const hit=openFor(r,w.when)
+  if(hit){if(hit.listed)s+=8;why.push(openWhy(r,w.when,hit))}
+  else if(!loose.time)return null
+  else{s-=30;why.push(hoursOf(r).listed?'listed as shut then':'usually shut by then')}
+ }
  if(w.state==='To try'&&r.state!=='To try')return null
  if(w.state==='Tried'&&r.state!=='Tried')return null
  if(r.star==='yes')s+=6
@@ -153,8 +162,9 @@ function judge(r,w,loose={}){
  return {id:r.id,s,why:[...new Set(why)]}
 }
 function answer(w){
+ w.known=new Set(w.extra.filter(x=>rows.some(r=>new RegExp('(^|\\W)'+x).test(searchable(r)))))
  const run=l=>rows.map(r=>judge(r,w,l)).filter(Boolean).sort((a,b)=>b.s-a.s)
- w.only=w.extra.length>0&&!w.foods.length&&!w.zone&&!w.suburb&&!w.near&&!w.max&&!w.min&&!w.group&&!w.date&&!w.quick&&!w.dinner&&!w.state&&!w.best
+ w.only=w.extra.length>0&&!w.foods.length&&!w.zone&&!w.suburb&&!w.near&&!w.max&&!w.min&&!w.group&&!w.date&&!w.quick&&!w.when&&!w.state&&!w.best
  let list=run({}),note=''
  const place=w.zone||w.suburb||w.near,money=w.max||w.min
  if(w.zone){const p=rows.filter(r=>zone(r)===w.zone).map(locate).filter(Boolean);if(p.length)w.at=[0,1].map(i=>p.reduce((n,x)=>n+x.at[i],0)/p.length)}else if(place&&me)w.at=me.at
@@ -165,17 +175,23 @@ function answer(w){
   const have=new Set(list.map(x=>x.id)),more=run({place:true,within:9}).filter(x=>!have.has(x.id)).slice(0,4)
   if(more.length){note=`Only ${list.length===1?'one place fits':'two places fit'} there, so I’ve added the next closest.`;list=list.concat(more)}
  }
- return {list,note}
+ // Only if nothing at all is open: show what matched, and say so.
+ if(!list.length&&w.when&&(list=run({time:true})).length)note='Nothing like that is open then. These match, but check the hours first.'
+ // The favourites that were left out only because they’re shut
+ let shut=[]
+ if(w.when&&!w.when.any&&note.indexOf('Nothing like that is open')){const have=new Set(list.map(x=>x.id));shut=run({time:true}).filter(x=>!have.has(x.id)).map(x=>find(x.id)).filter(r=>hoursOf(r).listed&&rating(r)>=8.5&&!openFor(r,w.when)&&!(w.dinner&&!w.foods.length&&['day','roll'].includes(kindOf(r)))).sort((a,b)=>rating(b)-rating(a)).slice(0,3)}
+ return {list,note,shut}
 }
 function wishChips(w){
  const c=[]
  if(w.zone)c.push(['',w.zone]);if(w.suburb)c.push(['','Near '+suburbName(w.suburb)]);if(w.near)c.push(['','Near you'])
  w.foods.forEach(f=>c.push([f[2],f[1][0].toUpperCase()+f[1].slice(1)]));w.not.forEach(f=>c.push([f[2],'Not '+f[1]]))
  if(w.min&&w.max)c.push(['',`$${w.min}–${w.max}`]);else if(w.max)c.push(['',`Under $${w.max}`]);else if(w.min)c.push(['',`$${w.min} and up`])
+ if(w.when)c.push(['',whenLabel(w.when)])
  if(w.group)c.push(['',w.people?`Group of ${w.people}`:'Good for a group']);if(w.date)c.push(['wine_glass','Date']);if(w.quick)c.push(['takeout_box','Quick']);if(w.state)c.push(['fork_and_knife_with_plate',w.state==='Tried'?'Tried before':'Not tried yet']);if(w.best)c.push(['','Best rated'])
  return c
 }
-const CANT=/\b(vegan|vegetarian|veggie|halal|kosher|gluten|coeliac|celiac|allerg\w*|dairy|nut free|open now|open late|open today|bookings?|parking|kid friendly|wheelchair|outdoor)\b/
+const CANT=/\b(vegan|vegetarian|veggie|halal|kosher|gluten|coeliac|celiac|allerg\w*|dairy|nut free|bookings?|parking|kid friendly|wheelchair|outdoor)\b/
 async function makeWish(text,el){
  text=text.trim().slice(0,160);if(!text){$('.wish input')?.focus();return}
  const w=readWish(text);buzz(10);document.activeElement?.blur()
@@ -184,9 +200,10 @@ async function makeWish(text,el){
   try{if(Store.hosted)throw 0;me={at:await getPosition(),label:'you'}}catch{w.near=false;w.lost=true}
   btn?.classList.remove('finding');if(tab!=='Guide')return
  }else if(w.suburb)me={at:suburbs[w.suburb],label:suburbName(w.suburb)}
- const {list,note}=answer(w),odd=plainText(text).match(CANT),lost=w.only?[]:w.extra.filter(x=>x!==odd?.[0]&&!list.some(l=>searchable(find(l.id)).includes(x)))
+ const {list,note,shut}=answer(w),odd=plainText(text).match(CANT),lost=w.only?[]:w.extra.filter(x=>x!==odd?.[0]&&!list.some(l=>searchable(find(l.id)).includes(x)))
  reset();wishText=text
- const notes=[note,w.lost&&'I couldn’t get your location, so this covers all of Melbourne. Add a suburb to narrow it.',odd&&`The list doesn’t record “${odd[0]}”, so check with the place first.`,lost.length&&list.length&&`I didn’t recognise “${lost.join(' ')}”, so I left that out.`,!list.length&&'Nothing on the list matches that. Try a dish, a suburb or a price.',list.length&&!wishChips(w).length&&!w.only&&'I didn’t catch a dish, area or price, so these are just the best rated.'].filter(Boolean)
+ const guess=w.when&&list.slice(0,8).some(x=>!hoursOf(find(x.id)).listed)
+ const notes=[note,shut.length&&`${w.when.now?'Shut right now':'Shut then'}: ${shut.map(shortName).join(', ')}.`,guess&&!note.startsWith('Nothing like that is open')&&'“Usually” is my guess from the kind of place, so check before you go.',w.when?.holiday&&list.length&&!w.when.any&&'Holiday hours can differ this week.',w.lost&&'I couldn’t get your location, so this covers all of Melbourne. Add a suburb to narrow it.',odd&&`The list doesn’t record “${odd[0]}”, so check with the place first.`,lost.length&&list.length&&`I didn’t recognise “${lost.join(' ')}”, so I left that out.`,!list.length&&'Nothing on the list matches that. Try a dish, a suburb or a price.',list.length&&!wishChips(w).length&&!w.only&&'I didn’t catch a dish, area or price, so these are just the best rated.'].filter(Boolean)
  wish={text,w,notes,order:new Map(list.map((x,i)=>[x.id,i])),why:new Map(list.map(x=>[x.id,x.why]))}
  stage=3;render();window.scrollTo(0,0);countUp($('#count'),filtered().length,'place')
  const top=$('.toppick .ico');if(top)setTimeout(()=>burst(top,placeIcon(find(list[0].id)),10,100),250)

@@ -490,3 +490,9 @@ dialog[open]{animation:arrive .32s cubic-bezier(.32,.72,0,1)}
 }
 @media(prefers-contrast:more),(prefers-reduced-transparency:reduce){:root{--bar:var(--bg);--line:var(--muted)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog[open]{animation:none!important;transition:none!important}}
+
+/* Opening hours */
+.hours{margin:0 0 8px;display:grid;gap:2px}
+.hours div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
+.hours dt{color:var(--muted);white-space:nowrap}.hours dd{margin:0;text-align:right}
+.hours .today{font-weight:600}.hours .today dt{color:inherit}

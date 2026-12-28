@@ -26,7 +26,7 @@ function entry(r){
  ${score(r)?`<p>Food ${esc(r.food)} · Value ${esc(r.value)}</p>`:''}
  ${r.skip?`<h3>Skip</h3><p>${esc(r.skip)}</p>`:''}${r.occasion?`<h3>Best for</h3><p>${esc(r.occasion)}</p>`:''}
  ${r.note&&mineToEdit()?`<h3>Private notes</h3><p style="white-space:pre-line">${esc(r.note)}</p>`:''}
- ${r.tip&&id!=='0'?`<p>${esc(r.tip)}</p>`:''}${reviewPanel(r)}
+ ${r.tip&&id!=='0'?`<p>${esc(r.tip)}</p>`:''}${hoursPanel(r)}${reviewPanel(r)}
  ${mineToEdit()?`<button onclick="move('${id}','Archive')">Archive place</button>`:''}</article>`,mineToEdit()?heart(r):'')
  modal.className='paper entry'
 }
